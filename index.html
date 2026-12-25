@@ -16,7 +16,8 @@
     --papel:#E9EAEC; --tinta:#0B0D0F; --suave:#5A6167; --linea:#C9CCD0; --azul:#1C1F24;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;min-height:100%}
+  /* Nada de jalar para recargar: en pleno conteo se dispara sin querer. */
+  html,body{margin:0;min-height:100%;overscroll-behavior-y:contain}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
        background:var(--papel);color:var(--tinta);font-size:16px;line-height:1.45;
        padding-bottom:env(safe-area-inset-bottom)}
@@ -96,6 +97,10 @@
   .lector input{border:none;padding:6px 0;font-size:22px;font-weight:600;flex:1}
   .lector .camara{flex:none;width:52px;height:52px;background:var(--azul);color:#fff;
                   font-size:22px;border-radius:12px}
+  .lector .tecla{flex:none;width:48px;height:52px;background:var(--papel);
+                 border:1px solid var(--linea);color:var(--tinta);
+                 font-size:20px;border-radius:12px}
+  .lector .tecla.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
   .lector .info{font-size:13px;color:var(--suave);margin-top:8px}
 
   .tarjeta{background:var(--blanco);border-radius:14px;overflow:hidden;
@@ -321,6 +326,7 @@
   <span class="espacio"></span>
   <span class="reloj" id="hReloj"><b>--:--</b><span id="hCrono"></span></span>
   <button id="btnSonido" title="Cómo avisa la app">🔊</button>
+  <button id="btnRecargar" title="Recargar la página">⟳</button>
   <button id="btnVista">Avance</button>
   <button id="btnSalir">Salir</button>
 </header>
@@ -387,8 +393,9 @@
     <div class="lector">
       <div class="estado" id="estadoLector">Listo para disparar</div>
       <div class="fila">
-        <input type="text" id="entrada" autocomplete="off" autocorrect="off"
+        <input type="text" id="entrada" inputmode="none" autocomplete="off" autocorrect="off"
                autocapitalize="off" spellcheck="false" placeholder="Escanea o teclea el SKU">
+        <button class="tecla" id="btnTeclado" title="Escribir el SKU a mano">⌨</button>
         <button class="camara" id="btnCamara" title="Usar la cámara">📷</button>
       </div>
 
@@ -765,11 +772,34 @@ function ver(id){
   if(id==='pContar'&&$('modoEscaneo').style.display!=='none')foco();
   window.scrollTo(0,0);
 }
-/** Con la cámara abierta no se enfoca el campo: saltaría el teclado del celular. */
+/**
+ * El campo se mantiene enfocado para que la pistola pueda disparar en él, pero
+ * con inputmode="none" el celular no abre su teclado. Se abre solo con el
+ * botón ⌨, que es lo que pidió quien cuenta: el teclado tapaba media pantalla.
+ */
 function foco(){
   var v=$('visor'); if(v&&v.classList.contains('abierto'))return;
   var e=$('entrada');if(e){e.focus();e.select();}
 }
+
+function abrirTeclado(){
+  var e=$('entrada');
+  e.setAttribute('inputmode','text');
+  $('btnTeclado').classList.add('on');
+  e.blur();
+  setTimeout(function(){ e.focus(); e.select(); },40);
+}
+function cerrarTeclado(){
+  $('entrada').setAttribute('inputmode','none');
+  $('btnTeclado').classList.remove('on');
+}
+$('btnTeclado').onclick=function(){
+  if($('btnTeclado').classList.contains('on')){ cerrarTeclado(); $('entrada').blur(); }
+  else abrirTeclado();
+};
+$('entrada').addEventListener('blur',function(){
+  setTimeout(cerrarTeclado,120);
+});
 document.addEventListener('click',function(ev){
   if(!$('pContar').classList.contains('viva'))return;
   if($('modoEscaneo').style.display==='none')return;
@@ -2124,6 +2154,27 @@ Array.prototype.forEach.call($('gOir').querySelectorAll('button'),function(b){
 });
 
 $('btnSonido').onclick=function(){ despertarAudio(); girarModoAviso(); };
+
+// ===================================================================
+// Recargar: solo a propósito
+// ===================================================================
+var recargando=false;
+$('btnRecargar').onclick=function(){
+  var p=S.cola.length;
+  var m = p ? ('Tienes '+p+' escaneo'+(p===1?'':'s')+' sin subir. Se quedan guardados en '+
+               'este celular y se suben solos al recargar. ¿Recargar?')
+            : '¿Recargar la página?';
+  if(!confirm(m))return;
+  recargando=true;
+  location.reload();
+};
+
+/** Red de seguridad por si recargan desde el navegador o cierran la pestaña. */
+window.addEventListener('beforeunload',function(e){
+  if(recargando)return;
+  if(!$('pContar').classList.contains('viva')&&!$('pRevision').classList.contains('viva'))return;
+  e.preventDefault(); e.returnValue='';
+});
 $('verLista').onclick=function(ev){
   ev.preventDefault();
   cerrarCamara();
