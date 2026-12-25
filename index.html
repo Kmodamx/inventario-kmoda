@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16232B">
+<title>Inventario KModa</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+<style>
+  :root{
+    --papel:#EDF0F2; --tinta:#16232B; --suave:#5C6F7A; --linea:#CFD8DE;
+    --blanco:#FFFFFF; --verde:#0F7A4D; --rojo:#C42B1C; --ambar:#B4690E;
+    --azul:#0F5FA8; --morado:#5B4FBF;
+  }
+  body.tema-fco{
+    --papel:#E9EAEC; --tinta:#0B0D0F; --suave:#5A6167; --linea:#C9CCD0; --azul:#1C1F24;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       background:var(--papel);color:var(--tinta);font-size:16px;line-height:1.45;
+       padding-bottom:env(safe-area-inset-bottom)}
+  .num{font-variant-numeric:tabular-nums}
+  button{font:inherit;cursor:pointer;border:none;border-radius:10px}
+  button:disabled{opacity:.5}
+  a{color:var(--azul)}
+
+  header{background:var(--tinta);color:#fff;padding:10px 14px;display:flex;
+         align-items:center;gap:9px;position:sticky;top:0;z-index:5}
+  body.tema-fco header{background:#000}
+  header .quien{font-weight:700}
+  header .donde{background:#2E4450;padding:2px 9px;border-radius:999px;font-size:13px}
+  body.tema-fco header .donde{background:#2A2E33}
+  header .donde.dudosa{background:var(--ambar)}
+  header .reloj{font-size:13px;color:#A9BCC6;font-variant-numeric:tabular-nums;
+                line-height:1.15;text-align:right}
+  header .reloj b{display:block;color:#fff;font-size:14px}
+  header .espacio{flex:1}
+  header button{background:#2E4450;color:#fff;padding:6px 10px;font-size:14px}
+  body.tema-fco header button{background:#2A2E33}
+
+  .pantalla{display:none;padding:16px;max-width:640px;margin:0 auto}
+  .pantalla.viva{display:block}
+  h1{font-size:26px;line-height:1.2;margin:0 0 6px}
+  h2{font-size:16px;margin:20px 0 8px}
+  p.pie{color:var(--suave);margin:0 0 18px;font-size:15px}
+
+  input,select{width:100%;padding:14px;font-size:19px;border:2px solid var(--linea);
+               border-radius:10px;background:var(--blanco);color:var(--tinta)}
+  input:focus,select:focus{outline:none;border-color:var(--azul)}
+  label.campo{display:block;font-size:14px;color:var(--suave);margin:14px 0 5px}
+
+  .principal{width:100%;background:var(--azul);color:#fff;padding:15px;
+             font-size:17px;font-weight:600;margin-top:14px}
+  .secundaria{width:100%;background:var(--blanco);border:1px solid var(--linea);
+              color:var(--tinta);padding:13px;font-weight:600;margin-top:10px}
+  .peligro{background:var(--ambar);color:#fff;border:none}
+  .aviso{color:var(--rojo);margin-top:10px;font-weight:600;min-height:22px}
+  .aviso.bien{color:var(--verde)}
+
+  /* ---------- PIN ---------- */
+  #pPin{max-width:380px;padding-top:28px}
+  .marca{text-align:center;margin-bottom:18px}
+  .marca .t{font-size:30px;font-weight:800;letter-spacing:-.5px}
+  .marca .s{color:var(--suave);font-size:15px}
+  .puntos{display:flex;justify-content:center;gap:12px;margin:22px 0 6px}
+  .puntos i{width:16px;height:16px;border-radius:50%;background:var(--linea);
+            display:block;transition:transform .12s}
+  .puntos i.on{background:var(--tinta);transform:scale(1.15)}
+  .teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+  .teclado button{padding:20px 0;font-size:26px;font-weight:600;background:var(--blanco);
+                  border:1px solid var(--linea);color:var(--tinta)}
+  .teclado button.accion{font-size:17px;font-weight:700;background:var(--papel)}
+  .teclado button:active{background:var(--linea)}
+  #ubicEstado{text-align:center;font-size:13px;color:var(--suave);margin-top:16px}
+
+  .ubicacion{background:var(--blanco);border:1px solid var(--linea);border-radius:12px;
+             padding:12px 14px;font-size:14px;color:var(--suave)}
+  .ubicacion b{color:var(--tinta)}
+  .ubicacion.lejos{border-color:var(--ambar);background:#FDF6EC}
+
+  .pestanas{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .pestanas button{flex:1;padding:11px;background:var(--blanco);
+                   border:1px solid var(--linea);color:var(--suave);font-weight:600}
+  .pestanas button.activo{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+
+  .zona-barra{display:flex;gap:8px;align-items:center;background:var(--blanco);
+              border:1px solid var(--linea);border-radius:12px;padding:10px;margin-bottom:12px}
+  .zona-barra label{font-size:14px;color:var(--suave);white-space:nowrap}
+  .zona-barra select{padding:8px;font-size:16px}
+
+  .lector{background:var(--blanco);border:2px dashed var(--linea);border-radius:12px;
+          padding:12px;margin-bottom:14px}
+  .lector .estado{font-size:14px;color:var(--suave);margin-bottom:6px}
+  .lector .fila{display:flex;gap:8px;align-items:center}
+  .lector input{border:none;padding:6px 0;font-size:22px;font-weight:600;flex:1}
+  .lector .camara{flex:none;width:52px;height:52px;background:var(--azul);color:#fff;
+                  font-size:22px;border-radius:12px}
+  .lector .info{font-size:13px;color:var(--suave);margin-top:8px}
+
+  .tarjeta{background:var(--blanco);border-radius:14px;overflow:hidden;
+           border-left:8px solid var(--linea);box-shadow:0 1px 3px rgba(22,35,43,.12);
+           margin-bottom:14px}
+  .tarjeta.ok{border-left-color:var(--verde)}
+  .tarjeta.mal{border-left-color:var(--rojo)}
+  .tarjeta.dupe{border-left-color:var(--ambar)}
+  .tarjeta .cuerpo{display:flex;gap:12px;padding:14px}
+  .tarjeta img{width:88px;height:88px;object-fit:cover;border-radius:8px;
+               background:var(--papel);flex:none}
+  .tarjeta .prod{font-weight:700;font-size:18px;line-height:1.25}
+  .tarjeta .meta{color:var(--suave);font-size:15px;margin-top:2px}
+  .tarjeta .sku{color:var(--suave);font-size:13px;margin-top:4px}
+  .tarjeta .franja{padding:8px 14px;font-size:14px;font-weight:600;color:#fff;display:none}
+  .tarjeta.mal .franja{display:block;background:var(--rojo)}
+  .tarjeta.dupe .franja{display:block;background:var(--ambar)}
+
+  #conflicto .alto{background:#FDF2E4;border:2px solid var(--ambar);
+                   border-radius:14px;padding:16px;margin-bottom:14px}
+  #conflicto .titulo{font-size:19px;font-weight:700;color:#7A4A08;line-height:1.25}
+  #conflicto .detalle{font-size:15px;color:#7A4A08;margin-top:6px}
+  #conflicto .botones{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+  #conflicto button{padding:15px;font-size:16px;font-weight:700}
+  #cCancelar{background:var(--ambar);color:#fff}
+  #cSeguir{background:var(--blanco);border:1px solid var(--linea);color:var(--tinta)}
+
+  .contador{display:flex;align-items:center;gap:12px;background:var(--blanco);
+            border:1px solid var(--linea);border-radius:12px;padding:12px;margin-bottom:14px}
+  .contador .cifra{font-size:40px;font-weight:700;flex:1;text-align:center}
+  .contador button{width:56px;height:56px;font-size:26px;background:var(--papel);
+                   color:var(--tinta);border:1px solid var(--linea)}
+  .multiplos{display:flex;gap:8px;margin-bottom:14px}
+  .multiplos button{flex:1;padding:11px;background:var(--blanco);border:1px solid var(--linea);
+                    color:var(--tinta);font-weight:600}
+  .multiplos button.activo{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+  body.tema-fco .multiplos button.activo{background:#000;border-color:#000}
+
+  .cola{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--suave);
+        margin-top:14px;padding-top:12px;border-top:1px solid var(--linea)}
+  .punto{width:9px;height:9px;border-radius:50%;background:var(--verde);flex:none}
+  .punto.esperando{background:var(--morado)}
+
+  .totales{display:flex;justify-content:space-between;align-items:baseline;
+           margin-top:18px;padding-bottom:6px;border-bottom:2px solid var(--tinta)}
+  .totales h2{margin:0;font-size:15px}
+  .totales span{font-size:14px;color:var(--suave);font-variant-numeric:tabular-nums}
+  ul.acum{list-style:none;margin:0;padding:0}
+  ul.acum li{display:flex;gap:8px;align-items:center;padding:9px 0;
+             border-bottom:1px solid var(--linea)}
+  ul.acum .sku{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;flex:none}
+  ul.acum .nom{font-size:13px;color:var(--suave);overflow:hidden;
+               text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+  ul.acum .tot{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;
+               min-width:30px;text-align:right}
+  ul.acum button{width:36px;height:36px;flex:none;background:var(--papel);
+                 border:1px solid var(--linea);color:var(--tinta);font-size:15px}
+  ul.acum button.borrar{color:var(--rojo)}
+  ul.acum li.nuevo{background:#E4F1EA}
+
+  ul.resultados{list-style:none;margin:10px 0 0;padding:0}
+  ul.resultados li{display:flex;gap:10px;align-items:center;background:var(--blanco);
+                   border:1px solid var(--linea);border-radius:10px;padding:10px;
+                   margin-bottom:8px;cursor:pointer}
+  ul.resultados img{width:48px;height:48px;object-fit:cover;border-radius:6px;
+                    background:var(--papel);flex:none}
+  ul.resultados .n{font-weight:600;font-size:15px;line-height:1.2}
+  ul.resultados .d{font-size:13px;color:var(--suave)}
+
+  .cifras{display:flex;gap:12px;margin-bottom:16px}
+  .cifras div{flex:1;background:var(--blanco);border:1px solid var(--linea);
+              border-radius:12px;padding:14px;text-align:center}
+  .cifras strong{display:block;font-size:34px;line-height:1.1}
+  .cifras span{font-size:13px;color:var(--suave)}
+  table{width:100%;border-collapse:collapse;background:var(--blanco);
+        border-radius:12px;overflow:hidden}
+  td{padding:10px 12px;border-bottom:1px solid var(--linea);font-size:15px}
+  td:last-child{text-align:right;font-weight:700}
+  tr:last-child td{border-bottom:none}
+  .listo{color:var(--verde);font-weight:700}
+  .revisando{color:var(--ambar);font-weight:700}
+  .contando{color:var(--suave);font-weight:600}
+
+  .rev{background:var(--blanco);border-radius:12px;margin-bottom:12px;overflow:hidden;
+       border-left:6px solid var(--linea)}
+  .rev.baja{border-left-color:var(--rojo)}
+  .rev.alta{border-left-color:var(--verde)}
+  .rev.resuelto{opacity:.55}
+  .rev .top{display:flex;gap:11px;padding:12px}
+  .rev img{width:64px;height:64px;object-fit:cover;border-radius:8px;
+           background:var(--papel);flex:none}
+  .rev .nom{font-weight:700;line-height:1.25}
+  .rev .sub{font-size:13px;color:var(--suave);margin-top:2px}
+  .rev .parcial{margin:0 12px 10px;padding:8px 10px;background:#FDF6EC;
+                border-radius:8px;font-size:13px;color:#7A4A08;font-weight:600}
+  .rev .movido{margin:0 12px 10px;padding:8px 10px;background:#EAF1F7;
+               border-radius:8px;font-size:13px;color:#12456F;font-weight:600}
+  .rev .movido.calza{background:#FDF2E4;color:#7A4A08;border:1px solid var(--ambar)}
+  .rev .cuentas{display:flex;gap:14px;padding:0 12px 10px;font-size:14px;color:var(--suave)}
+  .rev .cuentas b{color:var(--tinta)}
+  .rev .dif{font-weight:700}
+  .rev .dif.pos{color:var(--verde)} .rev .dif.neg{color:var(--rojo)}
+  .rev .acciones{display:flex;gap:8px;padding:0 12px 12px}
+  .rev .acciones button{flex:1;padding:11px;font-weight:600;font-size:15px;
+                        border:1px solid var(--linea);background:var(--papel);color:var(--tinta)}
+  .rev .acciones button.sel{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+  .rev .correccion{display:none;padding:0 12px 12px}
+  .rev .correccion.abierta{display:block}
+  .rev .correccion input{font-size:17px;padding:11px;margin-bottom:8px}
+
+  .cargando{text-align:center;padding:40px 0;color:var(--suave)}
+  .barra{height:8px;background:var(--linea);border-radius:999px;overflow:hidden;margin:14px 0}
+  .barra i{display:block;height:100%;background:var(--azul);width:0;transition:width .4s}
+
+  /* ---------- Cámara ---------- */
+  #camara{display:none;position:fixed;inset:0;z-index:40;background:#000}
+  #camara.abierta{display:block}
+  #camara video{width:100%;height:100%;object-fit:cover}
+  #camara .mira{position:absolute;left:8%;right:8%;top:38%;height:22%;
+                border:3px solid rgba(255,255,255,.9);border-radius:14px;
+                box-shadow:0 0 0 9999px rgba(0,0,0,.45)}
+  #camara .barraCam{position:absolute;left:0;right:0;top:0;padding:14px;
+                    display:flex;gap:10px;align-items:center;color:#fff;
+                    background:linear-gradient(rgba(0,0,0,.6),transparent)}
+  #camara .barraCam b{flex:1;font-size:15px}
+  #camara .barraCam button{background:rgba(255,255,255,.2);color:#fff;padding:9px 14px}
+  #camara .pie{position:absolute;left:0;right:0;bottom:0;padding:16px;
+               padding-bottom:calc(16px + env(safe-area-inset-bottom));
+               background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;
+               text-align:center}
+  #camara .pie .ult{font-size:17px;font-weight:700;min-height:24px}
+  #camara .pie .cnt{font-size:14px;opacity:.85}
+</style>
+</head>
+<body>
+
+<header id="barra" style="display:none">
+  <span class="quien" id="hQuien"></span>
+  <span class="donde" id="hDonde"></span>
+  <span class="espacio"></span>
+  <span class="reloj" id="hReloj"><b>--:--</b><span id="hCrono"></span></span>
+  <button id="btnVista">Avance</button>
+  <button id="btnSalir">Salir</button>
+</header>
+
+<!-- ============ 1. PIN ============ -->
+<section class="pantalla viva" id="pPin">
+  <div class="marca">
+    <div class="t">Inventario</div>
+    <div class="s">Escribe tu PIN para entrar</div>
+  </div>
+
+  <div class="puntos" id="puntos"></div>
+  <p class="aviso" id="avisoPin" style="text-align:center"></p>
+
+  <div class="teclado" id="teclado">
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+    <button data-k="borrar" class="accion">Borrar</button>
+    <button data-k="0">0</button>
+    <button data-k="ok" class="accion">Entrar</button>
+  </div>
+
+  <div id="ubicEstado">Buscando tu ubicación…</div>
+</section>
+
+<!-- ============ 2. Sesión ============ -->
+<section class="pantalla" id="pSesion">
+  <h1 id="tSesion"></h1>
+  <p class="pie" id="dSesion"></p>
+
+  <div id="cajaAbrir" style="display:none">
+    <input type="text" id="nombreSesion" placeholder="Nombre, ej. Cierre de diciembre">
+    <button class="principal" id="btnAbrir">Actualizar stock y abrir sesión</button>
+    <button class="secundaria" id="btnAbrirYa">Abrir sin actualizar</button>
+  </div>
+
+  <div id="cajaRefresco" style="display:none">
+    <p class="pie" id="txtRefresco">Pidiendo el stock a Dash…</p>
+    <div class="barra"><i id="barraRefresco"></i></div>
+    <button class="secundaria" id="btnSaltar">Congelar con lo que hay ahora</button>
+  </div>
+
+  <button class="principal" id="btnContar" style="display:none">Empezar a contar</button>
+  <button class="principal" id="btnRevisar" style="display:none">Revisar mis diferencias</button>
+  <button class="secundaria" id="btnAutorizar" style="display:none">Autorizar entradas sin ubicación (20 min)</button>
+  <button class="secundaria" id="btnUbic" style="display:none">Registrar esta ubicación como la sucursal</button>
+  <p class="aviso" id="avisoSesion"></p>
+</section>
+
+<!-- ============ 3. Contar ============ -->
+<section class="pantalla" id="pContar">
+  <div class="pestanas">
+    <button id="tabEscaneo" class="activo">Escanear</button>
+    <button id="tabManual">Sin etiqueta</button>
+  </div>
+
+  <div class="zona-barra">
+    <label for="zona">Zona</label>
+    <select id="zona"></select>
+  </div>
+
+  <div id="modoEscaneo">
+    <div class="lector">
+      <div class="estado" id="estadoLector">Listo para disparar</div>
+      <div class="fila">
+        <input type="text" id="entrada" autocomplete="off" autocorrect="off"
+               autocapitalize="off" spellcheck="false" placeholder="Escanea o teclea el SKU">
+        <button class="camara" id="btnCamara" title="Usar la cámara">📷</button>
+      </div>
+      <div class="info">
+        <span id="infoCat"></span>
+        <a href="#" id="recargarCat">volver a bajar</a>
+        · <a href="#" id="traerConteo">traer mi conteo</a>
+      </div>
+    </div>
+
+    <div class="tarjeta" id="tarjeta">
+      <div class="cuerpo">
+        <img id="tFoto" alt="">
+        <div>
+          <div class="prod" id="tProd">Sin escaneos todavía</div>
+          <div class="meta" id="tMeta">El primer disparo aparece aquí</div>
+          <div class="sku" id="tSku"></div>
+        </div>
+      </div>
+      <div class="franja" id="tFranja"></div>
+    </div>
+
+    <div id="conflicto" style="display:none">
+      <div class="alto">
+        <div class="titulo" id="cTitulo"></div>
+        <div class="detalle" id="cDetalle"></div>
+        <div class="botones">
+          <button id="cCancelar">Cancelar y avisarle</button>
+          <button id="cSeguir">Contarlo de todos modos</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="contador">
+      <button id="menos">−</button>
+      <span class="cifra num" id="cantidad">1</span>
+      <button id="mas">+</button>
+    </div>
+
+    <div class="multiplos">
+      <button data-n="1" class="activo">×1</button>
+      <button data-n="6">×6</button>
+      <button data-n="12">×12</button>
+      <button data-n="24">×24</button>
+    </div>
+  </div>
+
+  <div id="modoManual" style="display:none">
+    <p class="pie">Para producto sin código pegado. Busca por nombre y anota cuántas piezas hay.</p>
+    <input type="text" id="busca" placeholder="Nombre, color o SKU">
+    <ul class="resultados" id="resultados"></ul>
+    <div id="elegido" style="display:none">
+      <div class="tarjeta ok">
+        <div class="cuerpo">
+          <img id="mFoto" alt="">
+          <div>
+            <div class="prod" id="mProd"></div>
+            <div class="meta" id="mMeta"></div>
+            <div class="sku" id="mSku"></div>
+          </div>
+        </div>
+      </div>
+      <label class="campo" for="mCant">Piezas contadas</label>
+      <input type="number" id="mCant" inputmode="numeric" min="1" value="1">
+      <button class="principal" id="btnManual">Registrar</button>
+      <button class="secundaria" id="btnOtroManual">Buscar otro</button>
+    </div>
+  </div>
+
+  <div class="cola">
+    <span class="punto" id="punto"></span>
+    <span id="txtCola">Todo sincronizado</span>
+  </div>
+
+  <div class="totales">
+    <h2>Lo que llevas contado</h2>
+    <span id="totResumen">0 piezas · 0 SKUs</span>
+  </div>
+  <ul class="acum" id="acumulado"></ul>
+
+  <button class="secundaria peligro" id="btnTermine">Terminé mi zona</button>
+</section>
+
+<!-- ============ 4. Avance ============ -->
+<section class="pantalla" id="pAvance">
+  <p class="pie" id="aStock"></p>
+  <div class="cifras">
+    <div><strong class="num" id="aPiezas">0</strong><span>piezas contadas</span></div>
+    <div><strong class="num" id="aSkus">0</strong><span>SKUs distintos</span></div>
+  </div>
+  <h2>Por persona</h2>
+  <table><tbody id="aUsuarios"></tbody></table>
+  <h2>Por zona</h2>
+  <table><tbody id="aZonas"></tbody></table>
+  <h2>Movidos al último</h2>
+  <table><tbody id="aUltimos"></tbody></table>
+  <button class="secundaria" id="btnCerrarConteo" style="display:none">Cerrar conteo y pasar a revisión</button>
+  <button class="secundaria" id="btnCerrarTodo" style="display:none">Cerrar definitivo</button>
+  <p class="aviso" id="avisoCierre"></p>
+</section>
+
+<!-- ============ 5. Revisión ============ -->
+<section class="pantalla" id="pRevision">
+  <h1>Revisa tus diferencias</h1>
+  <div class="pestanas" id="filtroRev" style="display:none"></div>
+  <p class="pie" id="dRevision"></p>
+  <div id="listaRev"></div>
+  <button class="principal" id="btnGuardarRev">Guardar revisión</button>
+  <p class="aviso" id="avisoRev"></p>
+  <div id="finRevision" style="display:none">
+    <button class="principal" id="btnOtraZona">Contar otra zona</button>
+    <button class="secundaria" id="btnListoYa">Ya terminé, salir</button>
+  </div>
+</section>
+
+<section class="pantalla" id="pCargando">
+  <div class="cargando" id="txtCargando">Cargando…</div>
+  <button class="principal" id="btnReintentar" style="display:none">Reintentar</button>
+  <button class="secundaria" id="btnVolverSesion" style="display:none">Volver</button>
+</section>
+
+<!-- ============ Cámara ============ -->
+<div id="camara">
+  <video id="video" playsinline muted></video>
+  <div class="mira"></div>
+  <div class="barraCam">
+    <b id="camTitulo">Apunta al código</b>
+    <button id="camLuz" style="display:none">Luz</button>
+    <button id="camCerrar">Cerrar</button>
+  </div>
+  <div class="pie">
+    <div class="ult" id="camUltimo"></div>
+    <div class="cnt" id="camCuenta"></div>
+  </div>
+</div>
+
+<script>
+// ===================================================================
+// La URL de la API se llena al implementar el backend.
+// Menú del Sheet: Inventario → Ver URL de la API
+// ===================================================================
+var API = 'PEGA_AQUI_LA_URL_DEL_EXEC';
+
+var S = { sid:null, usuario:null, sucursal:null, supervisor:false, manual:true,
+          verStock:false, sellos:null, sinGps:'', sesion:null,
+          catalogo:{}, lista:[], catTotal:null,
+          cantidad:1, multiplo:1, cola:[], acum:{}, inicio:null, minutos:null,
+          enviando:false, dispositivo:null, geo:null,
+          revTodas:[], revision:[], filtro:'mias', reabierta:false,
+          otros:{}, otrosZona:{}, decidido:{}, pendiente:null,
+          hits:[], elegido:null, editando:null };
+
+var $ = function (id) { return document.getElementById(id); };
+function esc(s){return String(s==null?'':s).replace(/[<>&"]/g,function(c){
+  return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];});}
+
+// ===================================================================
+// Llamadas a la API
+// El POST va como text/plain a propósito: así el navegador no manda el
+// preflight de CORS, que Apps Script no sabe responder.
+// ===================================================================
+function api(accion, datos){
+  datos = datos || {};
+  datos.accion = accion;
+  if (S.sid) datos.sid = S.sid;
+  return fetch(API, {
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify(datos),
+    redirect:'follow'
+  }).then(function(r){
+    if(!r.ok) throw new Error('El servidor respondió '+r.status);
+    return r.json();
+  });
+}
+
+/** Si el pase venció, se regresa al PIN en vez de dejar la pantalla muerta. */
+function revisarPase(r){
+  if(r && r.sinPase){ alert(r.error||'Vuelve a entrar con tu PIN'); reiniciar(); return false; }
+  return true;
+}
+
+// ===================================================================
+// Guardado local
+// ===================================================================
+var DB=null;
+function abrirDB(){return new Promise(function(r){
+  var q=indexedDB.open('inventario',1);
+  q.onupgradeneeded=function(e){e.target.result.createObjectStore('catalogos',{keyPath:'sesion'});};
+  q.onsuccess=function(e){DB=e.target.result;r();};
+  q.onerror=function(){r();};});}
+function guardarCat(s,i){if(DB)try{DB.transaction('catalogos','readwrite').objectStore('catalogos').put({sesion:s,items:i});}catch(e){}}
+function leerCat(s){return new Promise(function(r){
+  if(!DB)return r(null);
+  try{
+    var q=DB.transaction('catalogos').objectStore('catalogos').get(s);
+    q.onsuccess=function(){r(q.result?q.result.items:null);};q.onerror=function(){r(null);};
+  }catch(e){r(null);}});}
+
+function guardarCola(){try{localStorage.setItem('cola',JSON.stringify(S.cola));}catch(e){}}
+function cargarCola(){try{S.cola=JSON.parse(localStorage.getItem('cola')||'[]');}catch(e){S.cola=[];}}
+
+function guardarLocal(){
+  try{localStorage.setItem('sesionLocal',JSON.stringify({
+    sid:S.sid, usuario:S.usuario, sucursal:S.sucursal,
+    supervisor:S.supervisor, manual:S.manual, verStock:S.verStock,
+    sesionId:S.sesion?S.sesion.id:null, archivo:S.sesion?S.sesion.archivo:null,
+    inicio:S.inicio, acum:S.acum, salio:false,
+    zona:$('zona')?$('zona').value:''
+  }));}catch(e){}
+}
+function leerLocal(){try{return JSON.parse(localStorage.getItem('sesionLocal')||'null');}catch(e){return null;}}
+function marcarSalida(){
+  try{var L=leerLocal(); if(L){L.salio=true;localStorage.setItem('sesionLocal',JSON.stringify(L));}
+      localStorage.removeItem('cola');}catch(e){}
+}
+function borrarLocal(){try{localStorage.removeItem('sesionLocal');localStorage.removeItem('cola');}catch(e){}}
+
+function idDisp(){
+  var d=localStorage.getItem('dispositivo');
+  if(!d){d='dev-'+Math.random().toString(36).slice(2,10);localStorage.setItem('dispositivo',d);}
+  return d;
+}
+
+// ===================================================================
+// Señales
+// ===================================================================
+var audio=null;
+function pit(hz,ms){try{
+  audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+  if(audio.state==='suspended')audio.resume();
+  var o=audio.createOscillator(),g=audio.createGain();
+  o.frequency.value=hz;o.type='square';g.gain.value=.07;
+  o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+ms/1000);
+}catch(e){}}
+function sOk(){pit(1180,70);if(navigator.vibrate)navigator.vibrate(35);}
+function sMal(){pit(220,260);if(navigator.vibrate)navigator.vibrate([90,60,90]);}
+function sDupe(){pit(640,180);if(navigator.vibrate)navigator.vibrate([50,40,50]);}
+
+// ===================================================================
+// Navegación
+// ===================================================================
+function ver(id){
+  ['pPin','pSesion','pContar','pAvance','pRevision','pCargando'].forEach(function(p){
+    $(p).classList.toggle('viva',p===id);});
+  if(id==='pContar'&&$('modoEscaneo').style.display!=='none')foco();
+  window.scrollTo(0,0);
+}
+function foco(){var e=$('entrada');if(e){e.focus();e.select();}}
+document.addEventListener('click',function(ev){
+  if(!$('pContar').classList.contains('viva'))return;
+  if($('modoEscaneo').style.display==='none')return;
+  if($('camara').classList.contains('abierta'))return;
+  if(['SELECT','BUTTON','INPUT','LI','IMG','A'].indexOf(ev.target.tagName)>=0)return;
+  foco();});
+
+function aplicarTema(sucursal){ document.body.className = (sucursal==='Fco')?'tema-fco':''; }
+
+// ===================================================================
+// Reloj
+// ===================================================================
+function tic(){
+  var d=new Date();
+  var r=$('hReloj').querySelector('b');
+  r.textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);
+  $('hCrono').textContent=S.inicio?transcurrido(Date.now()-S.inicio):'';
+}
+function transcurrido(ms){
+  var m=Math.floor(ms/60000),h=Math.floor(m/60);
+  return h?(h+'h '+(m%60)+'m'):(m+' min');
+}
+setInterval(tic,1000); tic();
+
+// ===================================================================
+// Ubicación
+// ===================================================================
+function ubicar(){
+  if(!navigator.geolocation){ $('ubicEstado').textContent='Este equipo no comparte ubicación.'; return; }
+  $('ubicEstado').textContent='Buscando tu ubicación…';
+  navigator.geolocation.getCurrentPosition(function(p){
+    S.geo={lat:p.coords.latitude,lng:p.coords.longitude,exactitud:Math.round(p.coords.accuracy||0)};
+    $('ubicEstado').textContent='Ubicación lista (±'+S.geo.exactitud+' m)';
+  },function(){
+    S.geo=null;
+    $('ubicEstado').innerHTML='Sin ubicación · <a href="#" id="reUbic">reintentar</a>';
+    var a=$('reUbic'); if(a)a.onclick=function(ev){ev.preventDefault();ubicar();};
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+}
+
+// ===================================================================
+// PIN
+// ===================================================================
+var pin='';
+function pintarPin(){
+  var h='';
+  for(var i=0;i<6;i++) h+='<i class="'+(i<pin.length?'on':'')+'"></i>';
+  $('puntos').innerHTML=h;
+}
+pintarPin();
+
+$('teclado').addEventListener('click',function(ev){
+  var b=ev.target.closest('button'); if(!b)return;
+  var k=b.dataset.k;
+  if(k==='borrar'){ pin=pin.slice(0,-1); pintarPin(); $('avisoPin').textContent=''; return; }
+  if(k==='ok'){ entrarConPin(); return; }
+  if(pin.length>=6)return;
+  pin+=k; pintarPin(); pit(900,30);
+  if(pin.length===6) setTimeout(entrarConPin,120);
+});
+
+document.addEventListener('keydown',function(e){
+  if(!$('pPin').classList.contains('viva'))return;
+  if(e.key>='0'&&e.key<='9'&&pin.length<6){pin+=e.key;pintarPin();if(pin.length===6)setTimeout(entrarConPin,120);}
+  else if(e.key==='Backspace'){pin=pin.slice(0,-1);pintarPin();}
+  else if(e.key==='Enter')entrarConPin();
+});
+
+function entrarConPin(){
+  if(pin.length<4){ $('avisoPin').textContent='Escribe tu PIN completo'; return; }
+  $('avisoPin').className='aviso'; $('avisoPin').textContent='Entrando…';
+  S.dispositivo=idDisp();
+
+  api('login',{ pin:pin, dispositivo:S.dispositivo,
+                lat:S.geo?S.geo.lat:null, lng:S.geo?S.geo.lng:null,
+                exactitud:S.geo?S.geo.exactitud:0 })
+    .then(function(r){
+      if(!r.ok){
+        pin=''; pintarPin();
+        $('avisoPin').textContent=r.error||'No se pudo entrar';
+        sMal();
+        return;
+      }
+      pin=''; pintarPin(); $('avisoPin').textContent='';
+      S.sid=r.sid; S.sinGps=r.sinGps?(r.autorizadaPor||'sin autorizar'):'';
+      aplicarArranque(r.arranque);
+      if(r.sinGps) alert('Entras con la autorización de '+(r.autorizadaPor||'tu supervisor')+
+        '.\n\nTu celular no dio ubicación, así que queda registrado.');
+    })
+    .catch(function(e){
+      $('avisoPin').textContent='No se pudo conectar: '+(e.message||e);
+    });
+}
+
+function aplicarArranque(a){
+  S.usuario=a.usuario; S.sucursal=a.sucursal;
+  S.supervisor=!!a.supervisor; S.manual=a.manual!==false; S.verStock=!!a.verStock;
+  S.sesion=a.sesion||null;
+
+  $('hQuien').textContent=S.usuario;
+  $('hDonde').textContent=S.sucursal+(S.sinGps?(' · autorizó '+S.sinGps):'');
+  $('hDonde').classList.toggle('dudosa',!!S.sinGps);
+  aplicarTema(S.sucursal);
+  $('barra').style.display='flex';
+  $('tabManual').style.display=S.manual?'block':'none';
+
+  cargarZonas(a.zonas);
+  recuperarLocal();
+  mostrarSesion(S.sesion);
+}
+
+function cargarZonas(zonas){
+  zonas=(zonas&&zonas.length)?zonas:['Sin zona'];
+  $('zona').innerHTML=zonas.map(function(z){return '<option>'+esc(z)+'</option>';}).join('');
+  var prev=localStorage.getItem('zona-'+S.sucursal);
+  if(prev&&zonas.indexOf(prev)>=0)$('zona').value=prev;
+}
+
+$('zona').onchange=function(){
+  localStorage.setItem('zona-'+S.sucursal,$('zona').value);
+  S.decidido={};
+  if($('modoEscaneo').style.display!=='none')foco();
+};
+
+/** Devuelve el acumulado guardado en este celular si es de la misma sesión. */
+function recuperarLocal(){
+  S.acum={}; S.inicio=null;
+  var L=leerLocal();
+  if(!L||!S.sesion||L.sucursal!==S.sucursal||L.usuario!==S.usuario||L.sesionId!==S.sesion.id)return;
+  S.acum=L.acum||{}; S.inicio=L.inicio||null;
+  if(L.zona){
+    var ops=$('zona').options;
+    for(var i=0;i<ops.length;i++) if(ops[i].value===L.zona){$('zona').value=L.zona;break;}
+  }
+  pintarAcum();
+}
+
+$('btnSalir').onclick=function(){
+  if(S.cola.length){
+    alert('Te faltan '+S.cola.length+' escaneos por subir.\n\nEspera a que diga "Todo sincronizado" antes de salir.');
+    return;
+  }
+  var piezas=0; Object.keys(S.acum).forEach(function(k){piezas+=S.acum[k].total;});
+  if(piezas&&!confirm('Todavía no cierras tu zona.\n\nLlevas '+piezas+' piezas contadas. '+
+     'Están guardadas en el servidor y las recuperas al volver a entrar.\n\n¿Salir de todos modos?'))return;
+  if(!piezas&&!confirm('¿Salir y dejarle el celular a alguien más?'))return;
+  marcarSalida(); reiniciar();
+};
+
+function reiniciar(){
+  clearInterval(timerAv); cerrarCamara();
+  S.sid=null; S.usuario=null; S.sesion=null; S.acum={}; S.inicio=null; S.minutos=null;
+  S.revision=[]; S.revTodas=[]; S.filtro='mias'; S.catalogo={}; S.lista=[];
+  S.elegido=null; S.hits=[]; S.cantidad=1; S.multiplo=1; S.verStock=false;
+  S.sellos=null; S.sinGps=''; S.otros={}; S.otrosZona={}; S.decidido={}; S.pendiente=null;
+  pin=''; pintarPin();
+  $('barra').style.display='none'; document.body.className='';
+  $('btnVista').textContent='Avance';
+  $('finRevision').style.display='none';
+  $('avisoRev').textContent=''; $('avisoCierre').textContent=''; $('avisoPin').textContent='';
+  $('btnTermine').disabled=false; $('btnTermine').textContent='Terminé mi zona';
+  $('btnGuardarRev').style.display='block';
+  $('elegido').style.display='none'; $('resultados').innerHTML=''; $('busca').value='';
+  $('infoCat').textContent=''; $('conflicto').style.display='none';
+  pintarAcum(); ver('pPin'); ubicar();
+}
+
+// ===================================================================
+// Sesión
+// ===================================================================
+function mostrarSesion(ses){
+  S.sesion=ses||null;
+  $('cajaAbrir').style.display='none';
+  $('cajaRefresco').style.display='none';
+  $('btnContar').style.display='none';
+  $('btnRevisar').style.display='none';
+  $('btnUbic').style.display=S.supervisor?'block':'none';
+  $('btnAutorizar').style.display=S.supervisor?'block':'none';
+  $('avisoSesion').className='aviso'; $('avisoSesion').textContent='';
+
+  if(!ses){
+    $('tSesion').textContent='No hay sesión abierta en '+S.sucursal;
+    $('dSesion').textContent=S.supervisor
+      ? 'Al abrirla se pide el stock del momento a Dash y se congela.'
+      : 'Espera a que tu supervisor la abra.';
+    $('cajaAbrir').style.display=S.supervisor?'block':'none';
+  }else if(ses.estado==='abierta'){
+    $('tSesion').textContent=ses.nombre||'Inventario';
+    $('dSesion').textContent=ses.skus+' SKUs congelados · abrió '+ses.abiertaPor;
+    $('btnContar').style.display='block';
+  }else{
+    $('tSesion').textContent=ses.nombre||'Inventario';
+    $('dSesion').textContent='El conteo está cerrado, faltan las diferencias.'+
+      (S.supervisor?' Para abrir otra sesión, entra a Avance y toca Cerrar definitivo.':'');
+    $('btnRevisar').style.display='block';
+  }
+  ver('pSesion');
+}
+
+$('btnContar').onclick=iniciarConteo;
+$('btnRevisar').onclick=abrirRevision;
+
+$('btnAbrirYa').onclick=function(){ abrirSesionReal(); };
+
+/** Pide el refresco a Dash y espera desde el celular, no desde el servidor. */
+$('btnAbrir').onclick=function(){
+  $('cajaAbrir').style.display='none';
+  $('cajaRefresco').style.display='block';
+  $('txtRefresco').textContent='Pidiendo el stock a Dash…';
+  $('barraRefresco').style.width='5%';
+
+  api('pedirRefresco').then(function(r){
+    if(!revisarPase(r))return;
+    if(!r.ok){
+      $('txtRefresco').textContent='No se pudo pedir: '+(r.error||'')+' Puedes congelar con lo que hay.';
+      return;
+    }
+    esperarRefresco(r.requestId, Date.now());
+  }).catch(function(e){
+    $('txtRefresco').textContent='No se pudo pedir el refresco: '+(e.message||e);
+  });
+};
+
+function esperarRefresco(requestId, desde){
+  var seg=Math.round((Date.now()-desde)/1000);
+  $('barraRefresco').style.width=Math.min(95, 5+seg*0.6)+'%';
+  $('txtRefresco').textContent='Dash está exportando el stock… '+seg+' s';
+
+  if(seg>190){
+    $('txtRefresco').textContent='Dash está tardando. Puedes congelar con lo que hay y seguir.';
+    return;
+  }
+
+  api('estadoRefresco',{requestId:requestId}).then(function(r){
+    if(r.ok&&r.listo){
+      $('barraRefresco').style.width='100%';
+      $('txtRefresco').textContent='Stock actualizado. Congelando…';
+      abrirSesionReal();
+      return;
+    }
+    if(r.ok&&r.fallo){
+      $('txtRefresco').textContent='Dash reportó "'+r.estado+'". Puedes congelar con lo que hay.';
+      return;
+    }
+    setTimeout(function(){esperarRefresco(requestId,desde);},15000);
+  }).catch(function(){
+    setTimeout(function(){esperarRefresco(requestId,desde);},15000);
+  });
+}
+
+$('btnSaltar').onclick=function(){ abrirSesionReal(); };
+
+function abrirSesionReal(){
+  $('cajaRefresco').style.display='none';
+  $('cajaAbrir').style.display='none';
+  $('avisoSesion').className='aviso';
+  $('avisoSesion').textContent='Congelando stock, tarda unos segundos…';
+
+  api('abrirSesion',{nombre:$('nombreSesion').value.trim()}).then(function(r){
+    if(!revisarPase(r))return;
+    if(!r.ok){
+      $('avisoSesion').textContent=r.error;
+      $('cajaAbrir').style.display='block';
+      return;
+    }
+    if(r.sellos)S.sellos=r.sellos;
+    S.sesion=r.sesion;
+    mostrarSesion(r.sesion);
+    $('avisoSesion').className='aviso bien';
+    $('avisoSesion').textContent='Sesión abierta con '+r.sesion.skus+
+      ' SKUs congelados. Avísale al equipo que ya pueden entrar.';
+  }).catch(function(e){
+    $('avisoSesion').textContent=String(e.message||e);
+    $('cajaAbrir').style.display='block';
+  });
+}
+
+$('btnUbic').onclick=function(){
+  if(!S.geo){$('avisoSesion').textContent='Tu celular no tiene ubicación todavía.';return;}
+  api('registrarUbicacion',{lat:S.geo.lat,lng:S.geo.lng,radio:250}).then(function(){
+    $('btnUbic').textContent='Ubicación de '+S.sucursal+' registrada';
+    $('btnUbic').disabled=true;
+  });
+};
+
+$('btnAutorizar').onclick=function(){
+  if(!S.geo){$('avisoSesion').textContent='Tu propio celular no tiene ubicación, así que no puedes autorizar.';return;}
+  $('btnAutorizar').disabled=true;
+  api('autorizarSinGps',{lat:S.geo.lat,lng:S.geo.lng,exactitud:S.geo.exactitud}).then(function(r){
+    $('btnAutorizar').disabled=false;
+    if(!r.ok){$('avisoSesion').textContent=r.error;return;}
+    $('avisoSesion').className='aviso bien';
+    $('avisoSesion').textContent='Listo. Durante '+r.minutos+' minutos pueden entrar celulares sin ubicación.';
+  }).catch(function(){ $('btnAutorizar').disabled=false; });
+};
+
+// ===================================================================
+// Catálogo
+// ===================================================================
+function iniciarConteo(){
+  if(!S.inicio)S.inicio=Date.now();
+  guardarLocal();
+  ver('pCargando');
+  $('txtCargando').textContent='Abriendo tu zona…';
+  $('btnReintentar').style.display='none'; $('btnVolverSesion').style.display='none';
+
+  api('iniciarZona').then(function(r){
+    if(!revisarPase(r))return;
+    if(!r.ok){ falla(r.error||'No pude abrir tu zona.'); return; }
+    if(r.reabierta){ S.acum={}; S.reabierta=true; pintarAcum(); guardarLocal(); }
+    else S.reabierta=false;
+    cargarCatalogo();
+  }).catch(function(e){ falla('No pude abrir tu zona: '+(e.message||e)); });
+}
+
+function cargarCatalogo(){
+  $('txtCargando').textContent='Descargando catálogo…';
+  leerCat(S.sesion.id).then(function(g){
+    bajarOtros();
+    if(g&&g.length){ indexar(g); ver('pContar'); return; }
+    bajarCat(0,[]);
+  });
+}
+
+function falla(msj){
+  $('txtCargando').textContent=msj;
+  $('btnReintentar').style.display='block';
+  $('btnVolverSesion').style.display='block';
+}
+$('btnReintentar').onclick=function(){
+  $('btnReintentar').style.display='none'; $('btnVolverSesion').style.display='none';
+  bajarCat(0,[]);
+};
+$('btnVolverSesion').onclick=function(){ mostrarSesion(S.sesion); };
+
+function bajarCat(desde,acum,intento){
+  intento=intento||0;
+  $('txtCargando').textContent='Descargando catálogo… '+acum.length+
+    (S.catTotal?(' de '+S.catTotal):'')+' SKUs';
+
+  api('getCatalogo',{desde:desde,limite:1500}).then(function(r){
+    if(!revisarPase(r))return;
+    if(!r.ok) throw new Error(r.error||'El servidor no devolvió el catálogo');
+
+    S.catTotal=r.total;
+    if(r.sellos)S.sellos=r.sellos;
+    (r.rows||[]).forEach(function(f){
+      acum.push({s:f[0],p:f[1],t:f[2],c:f[3],k:f[4],f:f[5]});
+    });
+
+    if(!r.fin&&r.rows&&r.rows.length) return bajarCat(r.siguiente,acum,0);
+    if(!acum.length) throw new Error('El catálogo llegó vacío. Vuelve a abrir la sesión.');
+
+    indexar(acum); guardarCat(S.sesion.id,acum); ver('pContar');
+  }).catch(function(e){
+    if(intento<2){ setTimeout(function(){bajarCat(desde,acum,intento+1);},2000); return; }
+    falla('No se pudo descargar en '+acum.length+' SKUs: '+(e.message||e));
+  });
+}
+
+function indexar(items){
+  S.lista=items; S.catalogo={};
+  items.forEach(function(i){S.catalogo[i.s]=i;});
+  pintarInfoCat(items.length);
+  if(!S.reabierta)traerConteoServidor(false);
+}
+
+function pintarInfoCat(n){
+  var c=$('infoCat'); if(!c)return;
+  var txt='Catálogo: '+n+' SKUs';
+  if(S.sellos&&S.sellos.inicio)txt+=' · stock del '+S.sellos.inicio;
+  c.textContent=txt+' · ';
+}
+
+$('recargarCat').onclick=function(ev){
+  ev.preventDefault();
+  if(!S.sesion)return;
+  if(DB)try{DB.transaction('catalogos','readwrite').objectStore('catalogos').delete(S.sesion.id);}catch(e){}
+  S.catTotal=null; ver('pCargando'); bajarCat(0,[]);
+};
+
+$('traerConteo').onclick=function(ev){ ev.preventDefault(); traerConteoServidor(true); };
+
+/** El servidor manda sobre lo guardado en el celular, salvo lo que no ha subido. */
+function traerConteoServidor(manual){
+  if(!S.sesion)return;
+  if(S.cola.length&&!manual)return;
+  if(manual)$('estadoLector').textContent='Buscando tu conteo en el servidor…';
+
+  api('getMiConteo').then(function(d){
+    if(!d) return;
+    if(d.error){ if(manual)$('estadoLector').textContent='No se pudo recuperar: '+d.error; return; }
+
+    if(d.motivo==='zona cerrada'){
+      S.acum={}; pintarAcum(); guardarLocal();
+      $('estadoLector').textContent='Ya cerraste esta zona desde otro celular';
+      return;
+    }
+
+    var items=d.items||[];
+    if(!items.length){
+      S.acum={}; pintarAcum(); guardarLocal();
+      if(manual)$('estadoLector').textContent='No hay conteo tuyo guardado en esta sesión.';
+      return;
+    }
+
+    S.acum={};
+    items.forEach(function(p){
+      S.acum[p[0]]={prod:p[1],talla:p[2],color:p[3],total:Number(p[4])||0,ultimo:0};
+    });
+
+    var zonaOk=false;
+    if(d.zona){
+      var ops=$('zona').options;
+      for(var i=0;i<ops.length;i++) if(ops[i].value===d.zona){$('zona').value=d.zona;zonaOk=true;break;}
+      if(!zonaOk){ var o=document.createElement('option'); o.textContent=d.zona;
+                   $('zona').appendChild(o); $('zona').value=d.zona; zonaOk=true; }
+      if(zonaOk)localStorage.setItem('zona-'+S.sucursal,d.zona);
+    }
+
+    pintarAcum(); guardarLocal();
+    $('estadoLector').textContent='Tu conteo al día: '+items.length+' SKUs'+(zonaOk?(' · zona '+d.zona):'');
+  }).catch(function(e){
+    if(manual)$('estadoLector').textContent='Falló traer tu conteo: '+(e.message||e);
+  });
+}
+
+// ===================================================================
+// Pestañas escanear / sin etiqueta
+// ===================================================================
+$('tabEscaneo').onclick=function(){
+  $('tabEscaneo').classList.add('activo');$('tabManual').classList.remove('activo');
+  $('modoEscaneo').style.display='block';$('modoManual').style.display='none';foco();};
+$('tabManual').onclick=function(){
+  $('tabManual').classList.add('activo');$('tabEscaneo').classList.remove('activo');
+  $('modoEscaneo').style.display='none';$('modoManual').style.display='block';
+  $('busca').focus();};
+
+// ===================================================================
+// Escaneo
+// ===================================================================
+$('entrada').addEventListener('keydown',function(e){
+  if(e.key!=='Enter')return;
+  e.preventDefault();
+  var sku=$('entrada').value.trim();
+  $('entrada').value='';
+  if(sku)intentar(sku,S.cantidad,'escaneo');
+});
+
+function intentar(sku,cant,metodo){
+  var real=S.catalogo[sku]?sku:sku.replace(/^0+/,'');
+  var zona=$('zona').value;
+  var quien=S.otrosZona[real+'||'+zona], otraZona=null;
+  if(!quien){ var o=S.otros[real]; if(o){quien=o.usuario;otraZona=o.zona;} }
+
+  if(quien&&!S.decidido[real]){
+    S.pendiente={sku:sku,cant:cant,metodo:metodo};
+    var it=S.catalogo[real]||{};
+    $('cTitulo').textContent=quien+' ya contó este producto';
+    $('cDetalle').textContent=(it.p?(it.p+' · talla '+it.t+' · '):'')+real+
+      (otraZona?(' · lo contó en '+otraZona+'. Si es la misma mercancía, no lo cuentes otra vez.')
+               :(' · en tu misma zona. Es muy probable que sea doble conteo.'));
+    $('conflicto').style.display='block';
+    $('tarjeta').className='tarjeta dupe';
+    sDupe();
+    return;
+  }
+  registrar(sku,cant,metodo);
+}
+
+$('cCancelar').onclick=function(){
+  $('conflicto').style.display='none'; S.pendiente=null;
+  $('tarjeta').className='tarjeta';
+  $('tProd').textContent='No se contó';
+  $('tMeta').textContent='Avísale a la persona que ya lo tenía';
+  $('tSku').textContent=''; foco();
+};
+$('cSeguir').onclick=function(){
+  var p=S.pendiente;
+  $('conflicto').style.display='none'; S.pendiente=null;
+  if(!p)return foco();
+  var real=S.catalogo[p.sku]?p.sku:p.sku.replace(/^0+/,'');
+  S.decidido[real]=true;
+  registrar(p.sku,p.cant,p.metodo); foco();
+};
+
+function registrar(sku,cant,metodo){
+  var item=S.catalogo[sku]||S.catalogo[sku.replace(/^0+/,'')];
+  var t=$('tarjeta'); t.className='tarjeta';
+
+  if(!item&&metodo==='escaneo'){
+    t.classList.add('mal');
+    $('tFoto').removeAttribute('src');
+    var vacio=!S.lista.length;
+    $('tProd').textContent=vacio?'El catálogo no se descargó':'SKU no está en el catálogo';
+    $('tMeta').textContent=vacio?'Toca "volver a bajar" antes de seguir':'Consultando Dash…';
+    $('tSku').textContent=sku;
+    $('tFranja').textContent='No se guardó';
+    sMal();
+    if(!vacio) rescatarSku(sku,cant,metodo);
+    return;
+  }
+  item=item||{p:'SKU fuera de catálogo',t:'',c:'',k:0,f:''};
+
+  S.cola.push({id:'c-'+S.dispositivo+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),
+    sku:sku,cantidad:cant,zona:$('zona').value,dispositivo:S.dispositivo,
+    producto:item.p,talla:item.t,color:item.c,teorico:item.k,metodo:metodo});
+  guardarCola();
+
+  var a=S.acum[sku]||(S.acum[sku]={prod:item.p,talla:item.t,color:item.c,total:0});
+  a.total+=cant; a.ultimo=Date.now();
+  if(a.total<=0)delete S.acum[sku];
+  pintarAcum(); guardarLocal();
+
+  if(metodo==='escaneo'){
+    t.classList.add('ok');
+    if(item.f)$('tFoto').src=item.f; else $('tFoto').removeAttribute('src');
+    $('tProd').textContent=item.p;
+    $('tMeta').textContent='Talla '+item.t+' · '+item.c+(S.verStock?(' · sistema: '+item.k):'');
+    $('tSku').textContent=sku+'  ·  +'+cant;
+    S.cantidad=S.multiplo; $('cantidad').textContent=S.cantidad;
+  }
+  sOk(); sincronizar();
+}
+
+/** Producto dado de alta después de congelar: se le pregunta a Dash. */
+function rescatarSku(sku,cant,metodo){
+  api('buscarSkuDash',{sku:sku}).then(function(r){
+    if(!r||!r.ok){
+      $('tMeta').textContent=(r&&r.error)||'Tampoco está en Dash. Sepáralo y anótalo aparte.';
+      return;
+    }
+    S.catalogo[sku]={s:sku,p:'Producto nuevo en Dash',t:'',c:'',k:r.qty,f:''};
+    S.lista.push(S.catalogo[sku]);
+    $('tMeta').textContent='Sí existe en Dash con '+r.qty+' piezas. Vuelve a escanearlo para contarlo.';
+    $('tFranja').textContent='Rescatado de Dash';
+    sDupe();
+  }).catch(function(){
+    $('tMeta').textContent='No se pudo consultar Dash. Sepáralo y anótalo aparte.';
+  });
+}
+
+$('mas').onclick=function(){S.cantidad++;$('cantidad').textContent=S.cantidad;};
+$('menos').onclick=function(){if(S.cantidad>1)S.cantidad--;$('cantidad').textContent=S.cantidad;};
+Array.prototype.forEach.call(document.querySelectorAll('.multiplos button'),function(b){
+  b.onclick=function(){
+    Array.prototype.forEach.call(document.querySelectorAll('.multiplos button'),
+      function(o){o.classList.remove('activo');});
+    b.classList.add('activo');
+    S.multiplo=Number(b.dataset.n); S.cantidad=S.multiplo;
+    $('cantidad').textContent=S.cantidad; foco();
+  };});
+
+// ===================================================================
+// Acumulado
+// ===================================================================
+function pintarAcum(){
+  var llaves=Object.keys(S.acum);
+  llaves.sort(function(a,b){return (S.acum[b].ultimo||0)-(S.acum[a].ultimo||0);});
+
+  var piezas=0; llaves.forEach(function(k){piezas+=S.acum[k].total;});
+  $('totResumen').textContent=piezas+(piezas===1?' pieza · ':' piezas · ')+
+                              llaves.length+(llaves.length===1?' SKU':' SKUs');
+
+  $('acumulado').innerHTML=llaves.map(function(k,i){
+    var a=S.acum[k];
+    return '<li'+(i===0?' class="nuevo"':'')+'>'+
+      '<span class="sku">'+esc(k)+'</span>'+
+      '<span class="nom">'+esc(a.prod)+' · '+esc(String(a.talla))+'</span>'+
+      '<span class="tot">'+a.total+'</span>'+
+      '<button data-sku="'+esc(k)+'" data-a="editar">✎</button>'+
+      '<button data-sku="'+esc(k)+'" data-a="borrar" class="borrar">✕</button>'+
+      '</li>';}).join('');
+}
+
+$('acumulado').addEventListener('click',function(ev){
+  var b=ev.target.closest('button'); if(!b)return;
+  var sku=b.dataset.sku, a=S.acum[sku];
+  if(!a)return;
+  if(b.dataset.a==='editar')editarSku(sku,a); else borrarSku(sku,a);
+});
+
+function ajustar(sku,delta,comentario){
+  var it=S.catalogo[sku]||{};
+  S.cola.push({id:'c-'+S.dispositivo+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),
+    sku:sku,cantidad:delta,zona:$('zona').value,dispositivo:S.dispositivo,
+    producto:it.p||'',talla:it.t||'',color:it.c||'',teorico:it.k||0,
+    metodo:'ajuste',comentario:comentario||''});
+  guardarCola();
+  var a=S.acum[sku];
+  if(a){a.total+=delta;a.ultimo=Date.now();if(a.total<=0)delete S.acum[sku];}
+  pintarAcum(); guardarLocal(); sincronizar();
+}
+
+function editarSku(sku,a){
+  var txt=prompt('¿Cuántas piezas hay en realidad?\n\n'+a.prod+' · talla '+a.talla+
+                 '\nAhorita tienes '+a.total, a.total);
+  if(txt===null)return;
+  var n=Number(txt);
+  if(isNaN(n)||n<0){alert('Escribe un número válido.');return;}
+  if(n===a.total)return;
+  if(n===0){borrarSku(sku,a);return;}
+  ajustar(sku,n-a.total,'corregido en piso'); sOk();
+}
+
+function borrarSku(sku,a){
+  if(!confirm('¿Eliminar este SKU de tu conteo?\n\n'+a.prod+' · talla '+a.talla+
+              '\nSe van a quitar las '+a.total+' piezas que llevas.'))return;
+  ajustar(sku,-a.total,'eliminado en piso'); sDupe();
+}
+
+// ===================================================================
+// Sin etiqueta
+// ===================================================================
+var timerBusca=null;
+$('busca').addEventListener('input',function(){
+  clearTimeout(timerBusca); timerBusca=setTimeout(buscar,220);});
+
+function buscar(){
+  var q=$('busca').value.trim().toLowerCase();
+  if(q.length<3){$('resultados').innerHTML='';return;}
+  var partes=q.split(/\s+/), hits=[];
+
+  for(var i=0;i<S.lista.length;i++){
+    var it=S.lista[i];
+    var txt=(it.s+' '+it.p+' '+it.t+' '+it.c).toLowerCase();
+    var todas=true;
+    for(var j=0;j<partes.length;j++) if(txt.indexOf(partes[j])<0){todas=false;break;}
+    if(todas)hits.push(it);
+    if(hits.length>500)break;
+  }
+
+  hits.sort(function(a,b){ if(b.k!==a.k)return b.k-a.k;
+                           return String(a.p).localeCompare(String(b.p)); });
+  hits=hits.slice(0,25);
+
+  $('resultados').innerHTML=hits.map(function(it,n){
+    return '<li data-i="'+n+'">'+
+      (it.f?'<img src="'+esc(it.f)+'" alt="">':'<img alt="">')+
+      '<div><div class="n">'+esc(it.p)+'</div>'+
+      '<div class="d">Talla '+esc(String(it.t))+' · '+esc(String(it.c))+
+      (S.verStock?(' · <b'+(it.k?'':' style="color:var(--rojo)"')+'>sistema: '+it.k+'</b>'):'')+
+      '</div></div></li>';}).join('')
+    ||'<li style="justify-content:center;color:var(--suave)">Sin resultados</li>';
+  S.hits=hits;
+}
+
+$('resultados').addEventListener('click',function(ev){
+  var li=ev.target.closest('li'); if(!li||!li.dataset.i)return;
+  elegir(S.hits[Number(li.dataset.i)]);});
+
+function elegir(it){
+  S.elegido=it;
+  $('resultados').innerHTML=''; $('busca').value='';
+  $('elegido').style.display='block';
+  if(it.f)$('mFoto').src=it.f; else $('mFoto').removeAttribute('src');
+  $('mProd').textContent=it.p;
+  $('mMeta').textContent='Talla '+it.t+' · '+it.c+(S.verStock?(' · sistema: '+it.k):'');
+  $('mSku').textContent=it.s;
+  $('mCant').value=1; $('mCant').focus(); $('mCant').select();
+}
+
+$('btnOtroManual').onclick=function(){
+  S.elegido=null; $('elegido').style.display='none'; $('busca').focus();};
+$('btnManual').onclick=function(){
+  if(!S.elegido)return;
+  var n=Number($('mCant').value);
+  if(!n||n<1)return;
+  intentar(S.elegido.s,n,'manual');
+  S.elegido=null; $('elegido').style.display='none'; $('busca').focus();};
+
+// ===================================================================
+// Cámara
+// ===================================================================
+var cam = { stream:null, det:null, zx:null, parar:false, ultimo:'', ultimoT:0, cuenta:0, track:null };
+
+$('btnCamara').onclick=abrirCamara;
+$('camCerrar').onclick=cerrarCamara;
+
+function abrirCamara(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    alert('Este celular no deja usar la cámara desde el navegador. Usa la pistola.');
+    return;
+  }
+  cam.parar=false; cam.cuenta=0; cam.ultimo='';
+  $('camUltimo').textContent=''; $('camCuenta').textContent='';
+  $('camTitulo').textContent='Apunta al código';
+  $('camara').classList.add('abierta');
+
+  navigator.mediaDevices.getUserMedia({
+    video:{ facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720} },
+    audio:false
+  }).then(function(st){
+    cam.stream=st;
+    var v=$('video'); v.srcObject=st; v.play();
+    cam.track=st.getVideoTracks()[0];
+    try{
+      var cap=cam.track.getCapabilities&&cam.track.getCapabilities();
+      if(cap&&cap.torch)$('camLuz').style.display='block';
+    }catch(e){}
+    arrancarLector();
+  }).catch(function(e){
+    $('camTitulo').textContent='No se pudo abrir la cámara';
+    $('camUltimo').textContent=String(e.name||e.message||e);
+  });
+}
+
+$('camLuz').onclick=function(){
+  if(!cam.track)return;
+  var on=$('camLuz').dataset.on==='1';
+  cam.track.applyConstraints({advanced:[{torch:!on}]}).then(function(){
+    $('camLuz').dataset.on=on?'0':'1';
+    $('camLuz').textContent=on?'Luz':'Luz ✓';
+  }).catch(function(){});
+};
+
+function cerrarCamara(){
+  cam.parar=true;
+  if(cam.stream){ cam.stream.getTracks().forEach(function(t){t.stop();}); cam.stream=null; }
+  cam.track=null;
+  if(cam.zx){ try{cam.zx.reset();}catch(e){} cam.zx=null; }
+  $('camara').classList.remove('abierta');
+  $('camLuz').style.display='none'; $('camLuz').dataset.on='0'; $('camLuz').textContent='Luz';
+  foco();
+}
+
+var FORMATOS=['ean_13','ean_8','code_128','upc_a','upc_e','code_39','itf'];
+
+function arrancarLector(){
+  if('BarcodeDetector' in window){
+    try{
+      cam.det=new window.BarcodeDetector({formats:FORMATOS});
+      lazoNativo();
+      return;
+    }catch(e){}
+  }
+  cargarZXing();
+}
+
+function lazoNativo(){
+  var v=$('video');
+  function paso(){
+    if(cam.parar)return;
+    if(v.readyState>=2){
+      cam.det.detect(v).then(function(cods){
+        if(cods&&cods.length)golpe(cods[0].rawValue);
+      }).catch(function(){});
+    }
+    setTimeout(paso,220);
+  }
+  paso();
+}
+
+function cargarZXing(){
+  if(window.ZXingBrowser){ lazoZXing(); return; }
+  $('camTitulo').textContent='Preparando el lector…';
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js';
+  s.onload=function(){ lazoZXing(); };
+  s.onerror=function(){
+    $('camTitulo').textContent='No se pudo cargar el lector';
+    $('camUltimo').textContent='Revisa la señal o usa la pistola';
+  };
+  document.head.appendChild(s);
+}
+
+function lazoZXing(){
+  try{
+    $('camTitulo').textContent='Apunta al código';
+    cam.zx=new window.ZXingBrowser.BrowserMultiFormatReader();
+    cam.zx.decodeFromVideoElement($('video'),function(res){
+      if(res&&!cam.parar)golpe(res.getText());
+    });
+  }catch(e){
+    $('camTitulo').textContent='No se pudo iniciar el lector';
+  }
+}
+
+/** Un código leído. Se ignora el mismo repetido en menos de 1.5 s. */
+function golpe(valor){
+  valor=String(valor||'').trim();
+  if(!valor)return;
+  var t=Date.now();
+  if(valor===cam.ultimo && (t-cam.ultimoT)<1500) return;
+  cam.ultimo=valor; cam.ultimoT=t;
+
+  var item=S.catalogo[valor]||S.catalogo[valor.replace(/^0+/,'')];
+  if(!item){
+    sMal();
+    $('camUltimo').textContent='No está en el catálogo: '+valor;
+    return;
+  }
+
+  // El aviso de doble conteo necesita decisión: se sale de la cámara
+  var real=S.catalogo[valor]?valor:valor.replace(/^0+/,'');
+  var zona=$('zona').value;
+  var quien=S.otrosZona[real+'||'+zona]||(S.otros[real]&&S.otros[real].usuario);
+  if(quien&&!S.decidido[real]){
+    cerrarCamara();
+    intentar(valor,S.cantidad,'escaneo');
+    return;
+  }
+
+  registrar(valor,S.cantidad,'escaneo');
+  cam.cuenta++;
+  $('camUltimo').textContent=item.p+' · '+item.t;
+  $('camCuenta').textContent=cam.cuenta+(cam.cuenta===1?' pieza':' piezas')+' en esta tanda';
+}
+
+// ===================================================================
+// Sincronización
+// ===================================================================
+function sincronizar(){
+  pintarCola();
+  if(S.enviando||!S.cola.length||!navigator.onLine||!S.sesion)return;
+  S.enviando=true;
+  var lote=S.cola.slice(0,40);
+
+  api('guardarConteos',{lote:lote}).then(function(r){
+    S.enviando=false;
+    if(r&&r.ok){
+      var ids={}; lote.forEach(function(c){ids[c.id]=true;});
+      S.cola=S.cola.filter(function(c){return !ids[c.id];});
+      guardarCola();
+      if(r.alertas&&r.alertas.length)avisarDoble(r.alertas);
+      if(r.guardados)bajarOtros();
+      if(S.cola.length)setTimeout(sincronizar,400);
+    }else if(r&&r.zonaCerrada){
+      S.cola=[]; guardarCola(); S.acum={}; pintarAcum(); guardarLocal();
+      $('estadoLector').textContent='Ya cerraste esta zona desde otro celular';
+      alert('Ya cerraste tu zona desde otro celular.\n\nLo que escaneaste aquí después no se guardó.');
+    }else if(r&&r.sinPase){ revisarPase(r);
+    }else if(r&&r.error){ $('estadoLector').textContent=r.error; }
+    pintarCola();
+  }).catch(function(){
+    S.enviando=false; pintarCola(); setTimeout(sincronizar,5000);
+  });
+}
+
+function avisarDoble(a){
+  var t=$('tarjeta'); t.className='tarjeta dupe';
+  $('tFranja').textContent=a[0].usuario+' ya contó este SKU en '+a[0].zona+'. Verifiquen antes de seguir.';
+  sDupe();
+}
+
+function pintarCola(){
+  var n=S.cola.length;
+  $('punto').classList.toggle('esperando',n>0);
+  $('txtCola').textContent=n===0?'Todo sincronizado'
+    :n+(n===1?' escaneo pendiente de subir':' escaneos pendientes de subir');
+  if($('estadoLector').textContent.indexOf('Ya cerraste')<0)
+    $('estadoLector').textContent=navigator.onLine?'Listo para disparar':'Sin señal · se guarda en el celular';
+}
+setInterval(sincronizar,4000);
+window.addEventListener('online',sincronizar);
+window.addEventListener('offline',pintarCola);
+
+function bajarOtros(){
+  if(!S.sesion||S.sesion.estado!=='abierta')return;
+  api('getOtros').then(function(r){
+    S.otros={}; S.otrosZona={};
+    if(!r||!r.otros)return;
+    r.otros.split('\n').forEach(function(l){
+      var p=l.split('||');
+      if(p.length<3)return;
+      S.otrosZona[p[0]+'||'+p[1]]=p[2];
+      S.otros[p[0]]={zona:p[1],usuario:p[2]};
+    });
+  }).catch(function(){});
+}
+setInterval(bajarOtros,45000);
+
+// ===================================================================
+// Terminar zona
+// ===================================================================
+$('btnTermine').onclick=function(){
+  if(S.cola.length){alert('Todavía hay '+S.cola.length+' escaneos sin subir. Espera.');return;}
+  var rato=S.inicio?transcurrido(Date.now()-S.inicio):'';
+  if(!confirm('¿Terminaste tu zona?'+(rato?'\n\nLlevas '+rato+' contando.':'')+
+              '\n\nEnseguida revisas tus diferencias. Los demás siguen contando.'))return;
+
+  cerrarCamara();
+  $('btnTermine').disabled=true;
+  $('btnTermine').textContent='Comparando contra Dash, aguanta…';
+
+  api('terminarZona',{inicioMs:S.inicio}).then(function(r){
+    $('btnTermine').disabled=false;
+    $('btnTermine').textContent='Terminé mi zona';
+    if(!revisarPase(r))return;
+    if(!r.ok){alert(r.error);return;}
+    S.minutos=r.minutos;
+    S.acum={}; pintarAcum(); guardarLocal();
+    if(r.items) mostrarRevision(r); else abrirRevision();
+  }).catch(function(e){
+    $('btnTermine').disabled=false;
+    $('btnTermine').textContent='Terminé mi zona';
+    alert('No se pudo cerrar tu zona: '+(e.message||e));
+  });
+};
+
+// ===================================================================
+// Avance
+// ===================================================================
+var timerAv=null;
+$('btnVista').onclick=function(){
+  if($('pAvance').classList.contains('viva')){
+    clearInterval(timerAv); $('btnVista').textContent='Avance';
+    ver(S.sesion&&S.sesion.estado==='abierta'?'pContar':'pSesion');
+  }else{
+    cerrarCamara();
+    $('btnVista').textContent='Volver'; ver('pAvance');
+    cargarAvance(); timerAv=setInterval(cargarAvance,20000);
+  }};
+
+function cargarAvance(){
+  api('getAvance').then(function(a){
+    if(!revisarPase(a))return;
+    if(a.sellos)S.sellos=a.sellos;
+    $('aStock').textContent=a.sellos&&a.sellos.ahora?('Stock del Sheet al '+a.sellos.ahora):'';
+    $('aPiezas').textContent=a.piezas; $('aSkus').textContent=a.skus;
+
+    $('aUsuarios').innerHTML=(a.porUsuario||[]).map(function(u){
+      var et='';
+      if(u.estado==='terminado') et=' <span class="listo">✓ terminó</span>';
+      else if(u.estado==='revisando') et=' <span class="revisando">revisando '+u.pendientes+
+        (u.pendientes===1?' diferencia':' diferencias')+'</span>';
+      else et=' <span class="contando">contando</span>';
+      if(u.sinGps)et+=' <span class="revisando">· sin GPS, autorizó '+esc(u.sinGps)+'</span>';
+      return '<tr><td>'+esc(u.nombre)+et+'</td><td class="num">'+u.piezas+'</td></tr>';
+    }).join('')||'<tr><td>Nadie ha contado todavía</td><td></td></tr>';
+
+    $('aZonas').innerHTML=(a.porZona||[]).map(function(z){
+      return '<tr><td>'+esc(z.nombre)+'</td><td class="num">'+z.piezas+'</td></tr>';
+    }).join('')||'<tr><td>Sin zonas</td><td></td></tr>';
+
+    $('aUltimos').innerHTML=(a.ultimos||[]).map(function(x){
+      return '<tr><td>'+esc(x.hora)+' · '+esc(x.usuario)+' · '+esc(String(x.producto||''))+' '+
+             esc(String(x.talla||''))+'</td><td class="num">'+x.cantidad+'</td></tr>';
+    }).join('')||'<tr><td>Sin conteos</td><td></td></tr>';
+
+    $('btnCerrarConteo').style.display=(S.supervisor&&a.estado==='abierta')?'block':'none';
+    $('btnCerrarTodo').style.display=(S.supervisor&&a.estado==='revision')?'block':'none';
+
+    if(a.estado==='abierta'){
+      var partes=[];
+      if(a.faltan&&a.faltan.length)partes.push('Siguen contando: '+a.faltan.join(', '));
+      if(a.revisando&&a.revisando.length)partes.push('Revisando: '+a.revisando.join(', '));
+      $('avisoCierre').textContent=partes.join(' · ');
+    }
+  }).catch(function(){});
+}
+
+$('btnCerrarConteo').onclick=function(){
+  if(!confirm('¿Cerrar el conteo de TODA la sucursal? Ya nadie podrá escanear.'))return;
+  $('avisoCierre').className='aviso';
+  $('avisoCierre').textContent='Calculando diferencias contra Dash…';
+  api('cerrarConteo').then(function(r){
+    if(!revisarPase(r))return;
+    if(!r.ok){$('avisoCierre').textContent=r.error;return;}
+    $('avisoCierre').textContent=r.resumen.altas+' altas, '+r.resumen.bajas+
+      ' bajas, '+r.resumen.ok+' sin diferencia.';
+    if(S.sesion)S.sesion.estado='revision';
+    clearInterval(timerAv); abrirRevision();
+  });
+};
+
+$('btnCerrarTodo').onclick=function(){
+  if(!confirm('¿Cerrar en definitivo? Se regeneran Resumen, Dar de Alta y Dar de Baja.'))return;
+  $('avisoCierre').textContent='Generando hojas…';
+  api('cerrarDefinitivo').then(function(r){
+    if(!revisarPase(r))return;
+    if(!r.ok){$('avisoCierre').textContent=r.error;return;}
+    $('avisoCierre').className='aviso bien';
+    $('avisoCierre').textContent='Listo: '+r.resumen.altas+' altas, '+r.resumen.bajas+
+      ' bajas, '+r.resumen.ok+' sin diferencia.';
+  });
+};
+
+// ===================================================================
+// Revisión
+// ===================================================================
+function abrirRevision(){
+  cerrarCamara();
+  ver('pCargando');
+  $('txtCargando').textContent='Cargando tus diferencias…';
+  $('btnReintentar').style.display='none'; $('btnVolverSesion').style.display='none';
+
+  api('getRevision').then(function(r){
+    if(!revisarPase(r))return;
+    if(!r.ok){ falla(r.error||'No pude cargar la revisión'); return; }
+    mostrarRevision(r);
+  }).catch(function(e){ falla('No pude cargar la revisión: '+(e.message||e)); });
+}
+
+function mostrarRevision(r){
+  S.verStock=!!r.verStock;
+  if(r.sellos)S.sellos=r.sellos;
+  S.revTodas=r.items||[];
+  S.filtro='mias';
+  $('filtroRev').style.display=S.supervisor?'flex':'none';
+  aplicarFiltroRev();
+  ver('pRevision');
+}
+
+function aplicarFiltroRev(){
+  var todas=S.revTodas||[];
+  var porQuien={};
+  todas.forEach(function(i){
+    if(i.mio)return;
+    String(i.contadoPor).split(',').forEach(function(q){
+      q=q.trim();
+      if(q&&q!==S.usuario)(porQuien[q]=porQuien[q]||[]).push(i);
+    });
+  });
+
+  var mias=todas.filter(function(i){return i.mio;});
+  var botones='<button data-f="mias"'+(S.filtro==='mias'?' class="activo"':'')+'>'+
+              'Mías'+(mias.length?(' ('+mias.length+')'):'')+'</button>';
+  Object.keys(porQuien).sort().forEach(function(q){
+    botones+='<button data-f="'+esc(q)+'"'+(S.filtro===q?' class="activo"':'')+'>'+
+             esc(q)+' ('+porQuien[q].length+')</button>';
+  });
+  botones+='<button data-f="__recargar" style="flex:0 0 52px">↻</button>';
+  $('filtroRev').innerHTML=botones;
+
+  Array.prototype.forEach.call($('filtroRev').querySelectorAll('button'),function(b){
+    b.onclick=function(){
+      if(b.dataset.f==='__recargar'){var f=S.filtro;abrirRevision();S.filtro=f;return;}
+      S.filtro=b.dataset.f; aplicarFiltroRev();
+    };});
+
+  S.revision=(S.filtro==='mias')?mias:(porQuien[S.filtro]||[]);
+  pintarRevision();
+}
+
+function pintarRevision(){
+  $('avisoRev').textContent=''; $('avisoRev').className='aviso';
+  $('finRevision').style.display='none';
+
+  if(!S.revision.length){
+    var otras=(S.revTodas||[]).filter(function(i){return !i.mio;}).length;
+    $('dRevision').textContent=(
+      S.filtro!=='mias' ? 'A '+S.filtro+' no le queda nada por revisar.'
+      : (otras&&S.supervisor) ? 'No te quedaron diferencias tuyas. Arriba están las de las demás.'
+      : 'No te quedaron diferencias por revisar.')+
+      (S.minutos?(' Contaste en '+S.minutos+' min.'):'');
+    $('listaRev').innerHTML='';
+    $('btnGuardarRev').style.display='none';
+    $('finRevision').style.display='block';
+    return;
+  }
+
+  $('btnGuardarRev').style.display='block';
+  var bajas=S.revision.filter(function(i){return i.diferencia<0;}).length;
+  $('dRevision').textContent=bajas+' para dar de baja y '+(S.revision.length-bajas)+
+    ' para dar de alta. El stock es el de Dash en vivo.';
+
+  $('listaRev').innerHTML=S.revision.map(function(it,n){
+    var clase=it.diferencia<0?'baja':'alta';
+    var cuentas='<span>Contaste <b>'+it.contado+'</b></span>'+
+                '<span>Sistema <b>'+it.sistema+'</b></span>'+
+                '<span class="dif '+(it.diferencia>0?'pos':'neg')+'">'+
+                (it.diferencia>0?'+':'')+it.diferencia+'</span>';
+
+    var movio='';
+    if(it.movido){
+      var calza=(it.movido===it.diferencia);
+      movio='<div class="movido'+(calza?' calza':'')+'">'+
+        (it.movido>0?('Se vendieron o salieron '+it.movido+' mientras contaban'):
+                     ('Entraron '+(-it.movido)+' mientras contaban'))+
+        ' · al iniciar había '+it.sistemaInicio+
+        (calza?('. Esa venta explica justo tu diferencia: si contaste antes de que saliera, '+
+                'lo correcto es '+it.sistema+'. Vuelve al anaquel y confirma.'):'')+'</div>';
+    }
+
+    return '<div class="rev '+clase+'" id="rev'+n+'">'+
+      '<div class="top">'+(it.foto?'<img src="'+esc(it.foto)+'" alt="">':'<img alt="">')+
+      '<div><div class="nom">'+esc(it.producto)+'</div>'+
+      '<div class="sub">Talla '+esc(String(it.talla))+' · '+esc(String(it.color))+
+      ' · '+esc(it.sku)+'</div>'+
+      '<div class="sub">'+esc(it.estatus)+' · zona '+esc(String(it.zonas))+
+      (!it.mio?(' · contó '+esc(String(it.contadoPor))):'')+'</div></div></div>'+
+      (it.parcial?'<div class="parcial">Ojo: '+esc(String(it.parcial))+
+        ' sigue contando este mismo SKU. La diferencia puede cambiar.</div>':'')+
+      movio+
+      '<div class="cuentas">'+cuentas+'</div>'+
+      '<div class="acciones">'+
+      '<button data-n="'+n+'" data-r="confirmado">Son '+it.contado+
+        (it.mio?' que conté':' que contó')+'</button>'+
+      '<button data-n="'+n+'" data-r="corregido">Corregir</button>'+
+      '<button data-n="'+n+'" data-r="verificar" style="flex:0 0 46px">↻</button></div>'+
+      '<div class="correccion" id="cor'+n+'">'+
+      '<input type="number" inputmode="numeric" id="cant'+n+'" value="'+it.contado+
+      '" placeholder="Cantidad real">'+
+      '<input type="text" id="com'+n+'" placeholder="Comentario, ej. si hay 3">'+
+      '</div></div>';}).join('');
+
+  Array.prototype.forEach.call($('listaRev').querySelectorAll('.acciones button'),function(b){
+    b.onclick=function(){
+      var n=Number(b.dataset.n), r=b.dataset.r, caja=$('rev'+n), it=S.revision[n];
+
+      if(r==='verificar'){ verificarLinea(n,b); return; }
+
+      if(!it.mio&&r==='corregido'&&
+         !confirm('Esta línea la contó '+it.contadoPor+', no tú.\n\n'+
+                  'Si la corriges, se guarda a su nombre y ella ya no podrá cambiarla.\n\n¿Seguro?')){
+        b.classList.remove('sel'); return;
+      }
+
+      Array.prototype.forEach.call(caja.querySelectorAll('.acciones button'),
+        function(o){ if(o.dataset.r!=='verificar') o.classList.remove('sel'); });
+      b.classList.add('sel');
+      it.resultado=r;
+      $('cor'+n).classList.toggle('abierta',r==='corregido');
+      caja.classList.toggle('resuelto',r==='confirmado');
+      if(r==='corregido')$('cant'+n).focus();
+    };});
+}
+
+/** Vuelve a preguntarle a Dash por ese SKU. */
+function verificarLinea(n,boton){
+  var it=S.revision[n];
+  boton.disabled=true; boton.textContent='…';
+  api('verificarSku',{skus:[it.sku]}).then(function(r){
+    boton.disabled=false; boton.textContent='↻';
+    if(!r||!r.ok||!r.datos||!r.datos[it.sku]){
+      alert((r&&r.error)||'Dash no respondió por ese SKU');
+      return;
+    }
+    var qty=Number(r.datos[it.sku].qty)||0;
+    it.sistema=qty;
+    it.movido=Number(it.sistemaInicio)-qty;
+    it.diferencia=Number(it.contado)-qty;
+    it.estatus=it.diferencia>0?'Dar de Alta':(it.diferencia<0?'Dar de Baja':'EXCELENTE');
+    pintarRevision();
+    sOk();
+  }).catch(function(e){
+    boton.disabled=false; boton.textContent='↻';
+    alert('No se pudo verificar: '+(e.message||e));
+  });
+}
+
+$('btnGuardarRev').onclick=function(){
+  var cambios=[], faltan=0;
+  S.revision.forEach(function(it,n){
+    if(!it.resultado){faltan++;return;}
+    cambios.push({fila:it.fila,resultado:it.resultado,
+      cantidadFinal:it.resultado==='corregido'?Number($('cant'+n).value):it.contado,
+      comentario:$('com'+n)?$('com'+n).value.trim():''});
+  });
+  if(!cambios.length){
+    $('avisoRev').className='aviso';
+    $('avisoRev').textContent='Marca al menos una línea antes de guardar.'; return;
+  }
+  if(faltan&&!confirm('Te faltan '+faltan+' líneas sin marcar. Quedarán pendientes. ¿Guardar?'))return;
+
+  $('btnGuardarRev').disabled=true;
+  $('avisoRev').className='aviso'; $('avisoRev').textContent='Guardando…';
+
+  api('guardarRevision',{cambios:cambios}).then(function(r){
+    $('btnGuardarRev').disabled=false;
+    if(!revisarPase(r))return;
+    if(!r.ok){$('avisoRev').textContent=r.error;return;}
+
+    if(r.omitidas&&r.omitidas.length){
+      var q={}; r.omitidas.forEach(function(o){q[o.usuario]=true;});
+      $('avisoRev').className='aviso';
+      $('avisoRev').textContent='Se guardaron '+r.guardados+' ('+r.ajustes+' corregidas). '+
+        r.omitidas.length+' ya las había revisado '+Object.keys(q).join(' y ')+'.';
+    }else{
+      $('avisoRev').className='aviso bien';
+      $('avisoRev').textContent='Listo: '+r.guardados+' revisadas, '+r.ajustes+' corregidas.';
+    }
+
+    var hechas={}; cambios.forEach(function(c){hechas[c.fila]=true;});
+    S.revTodas=(S.revTodas||[]).filter(function(i){return !hechas[i.fila];});
+    S.revision=[];
+    $('listaRev').innerHTML='';
+    $('btnGuardarRev').style.display='none';
+    $('dRevision').textContent=faltan?(faltan+' líneas quedaron pendientes.'):'Terminaste tu revisión.';
+    $('finRevision').style.display='block';
+    aplicarFiltroRev();
+  }).catch(function(e){
+    $('btnGuardarRev').disabled=false;
+    $('avisoRev').className='aviso';
+    $('avisoRev').textContent='No se guardó: '+(e.message||e);
+  });
+};
+
+$('btnOtraZona').onclick=function(){
+  S.acum={}; S.revision=[]; S.decidido={}; S.pendiente=null;
+  $('conflicto').style.display='none';
+  S.inicio=Date.now(); S.cantidad=1; S.multiplo=1;
+  $('cantidad').textContent='1';
+  Array.prototype.forEach.call(document.querySelectorAll('.multiplos button'),
+    function(o,i){o.classList.toggle('activo',i===0);});
+  pintarAcum(); guardarLocal();
+  $('finRevision').style.display='none'; $('avisoRev').textContent='';
+  $('btnGuardarRev').style.display='block';
+  $('btnTermine').disabled=false; $('btnTermine').textContent='Terminé mi zona';
+  iniciarConteo();
+};
+
+$('btnListoYa').onclick=function(){ marcarSalida(); reiniciar(); };
+
+// ===================================================================
+// Arranque
+// ===================================================================
+abrirDB().then(function(){
+  cargarCola();
+  S.dispositivo=idDisp();
+  ubicar();
+  if(API.indexOf('PEGA_AQUI')===0){
+    $('avisoPin').textContent='Falta poner la URL de la API en index.html';
+  }
+});
+</script>
+</body>
+</html>
