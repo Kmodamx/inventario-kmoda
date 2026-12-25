@@ -28,6 +28,14 @@
 
   header{background:var(--tinta);color:#fff;padding:10px 14px;display:flex;
          align-items:center;gap:9px;position:sticky;top:0;z-index:5}
+  /* En celular la barra cede por el nombre, nunca por los botones. */
+  @media (max-width:440px){
+    header{gap:6px;padding:10px}
+    header .quien,header .donde{flex:0 1 auto;min-width:0;overflow:hidden;
+                                text-overflow:ellipsis;white-space:nowrap}
+    header .reloj{flex:none}
+    header button{flex:none;padding:7px 9px;font-size:13px}
+  }
   body.tema-fco header{background:#000}
   header .quien{font-weight:700}
   header .donde{background:#2E4450;padding:2px 9px;border-radius:999px;font-size:13px}
