@@ -1167,7 +1167,11 @@ function pintarUbic(){
   }else{
     t+='<br>Tu celular todavía no da ubicación, así que no puedo decirte a qué distancia estás.';
   }
-  t+=' <a href="#" id="borrarUbic">borrar la ubicación</a>';
+  // La distancia solo dice qué tan lejos estás TÚ. Para saber si el punto es de
+  // veras la tienda, hay que verlo en el mapa.
+  t+='<br><a href="https://maps.google.com/?q='+u.lat+','+u.lng+'" target="_blank" '+
+     'rel="noopener">ver ese punto en el mapa</a> · '+
+     '<a href="#" id="borrarUbic">borrar la ubicación</a>';
   p.innerHTML=t;
 
   var a=$('borrarUbic');
