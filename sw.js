@@ -12,8 +12,10 @@
  * fallar limpio cuando no hay señal, para que la cola de escaneos haga su trabajo.
  */
 
-var CACHE = 'inventario-kmoda-v1';
-var ESENCIALES = ['./', './index.html'];
+var CACHE = 'inventario-kmoda-v2';
+var ESENCIALES = ['./', './index.html', './manifest.json',
+                  './icono-192.png', './icono-512.png',
+                  './icono-maskable-512.png', './apple-touch-icon.png'];
 var ESPERA = 4000;   // sin respuesta en 4 s, se usa lo guardado
 
 self.addEventListener('install', function (e) {

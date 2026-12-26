@@ -1,0 +1,20 @@
+{
+  "id": "/inventario-kmoda/",
+  "name": "Inventario KModa",
+  "short_name": "Inventario",
+  "description": "Conteo de inventario físico en Caucel y Fco Montejo.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EEF1F5",
+  "theme_color": "#16232B",
+  "lang": "es-MX",
+  "dir": "ltr",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "icono-192.png",          "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icono-512.png",          "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
