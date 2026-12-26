@@ -794,8 +794,9 @@ function abrirTeclado(){
   var e=$('entrada');
   e.setAttribute('inputmode','text');
   $('btnTeclado').classList.add('on');
+  // Hay que soltar y volver a tomar el foco: si no, el celular no se entera
   e.blur();
-  setTimeout(function(){ e.focus(); e.select(); },40);
+  setTimeout(function(){ e.focus(); e.select(); },50);
 }
 function cerrarTeclado(){
   $('entrada').setAttribute('inputmode','none');
@@ -805,8 +806,11 @@ $('btnTeclado').onclick=function(){
   if($('btnTeclado').classList.contains('on')){ cerrarTeclado(); $('entrada').blur(); }
   else abrirTeclado();
 };
+/** Solo se cierra si el foco se fue de veras, no en el parpadeo de abrirTeclado. */
 $('entrada').addEventListener('blur',function(){
-  setTimeout(cerrarTeclado,120);
+  setTimeout(function(){
+    if(document.activeElement!==$('entrada')) cerrarTeclado();
+  },200);
 });
 document.addEventListener('click',function(ev){
   if(!$('pContar').classList.contains('viva'))return;
