@@ -336,7 +336,10 @@
   #pideNum p{margin:0 0 14px;font-size:15px;color:var(--suave);line-height:1.4;
              white-space:pre-line}
   #pideNum input{width:100%;font-size:32px;font-weight:700;text-align:center;padding:12px;
-                 border:2px solid var(--linea);border-radius:12px;margin-bottom:14px}
+                 border:2px solid var(--linea);border-radius:12px;margin-bottom:14px;
+                 -moz-appearance:textfield}
+  #pideNum input::-webkit-outer-spin-button,
+  #pideNum input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   #pideNum .pareja{display:flex;gap:10px}
   #pideNum .pareja button{flex:1;margin:0;padding:14px 0;font-size:16px;border-radius:11px}
   #pideNum .cancelar{background:#fff;border:1px solid var(--linea);color:var(--suave)}
