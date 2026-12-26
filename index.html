@@ -2283,14 +2283,20 @@ function sincronizar(){
       S.cola=S.cola.filter(function(c){return !ids[c.id];});
       guardarCola();
       if(r.alertas&&r.alertas.length)avisarDoble(r.alertas);
-      if(r.guardados)bajarOtros();
+      if(r.guardados)bajarOtrosPronto();
       if(S.cola.length)setTimeout(sincronizar,400);
     }else if(r&&r.zonaCerrada){
       S.cola=[]; guardarCola(); S.acum={}; pintarAcum(); guardarLocal();
       $('estadoLector').textContent='Ya cerraste esta zona desde otro celular';
       alert('Ya cerraste tu zona desde otro celular.\n\nLo que escaneaste aquí después no se guardó.');
     }else if(r&&r.sinPase){ revisarPase(r);
-    }else if(r&&r.error){ $('estadoLector').textContent=r.error; }
+    }else if(r&&r.error){
+      // Con varias contando, el servidor a veces dice "ocupado". No se pierde
+      // nada: la cola sigue en el celular. Pero hay que volver a intentar solo,
+      // porque si dejan de escanear justo aquí nadie la vuelve a empujar.
+      $('estadoLector').textContent=r.error;
+      if(S.cola.length)setTimeout(sincronizar,4000);
+    }
     pintarCola();
   }).catch(function(){
     S.enviando=false; pintarCola(); setTimeout(sincronizar,5000);
@@ -2315,8 +2321,15 @@ setInterval(sincronizar,4000);
 window.addEventListener('online',sincronizar);
 window.addEventListener('offline',pintarCola);
 
+/** Con 8 celulares, pedirlo tras cada guardado duplica el tráfico sin ganar nada. */
+var ultimoOtros=0;
+function bajarOtrosPronto(){
+  if(Date.now()-ultimoOtros<15000)return;
+  bajarOtros();
+}
 function bajarOtros(){
   if(!S.sesion||S.sesion.estado!=='abierta')return;
+  ultimoOtros=Date.now();
   api('getOtros').then(function(r){
     S.otros={}; S.otrosZona={};
     if(!r||!r.otros)return;
