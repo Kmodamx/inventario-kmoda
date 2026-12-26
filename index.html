@@ -226,9 +226,11 @@
   ul.acum{list-style:none;margin:0;padding:0}
   ul.acum li{display:flex;gap:8px;align-items:center;padding:9px 0;
              border-bottom:1px solid var(--linea)}
-  ul.acum .sku{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;flex:none}
-  ul.acum .nom{font-size:13px;color:var(--suave);overflow:hidden;
-               text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+  ul.acum .txt{flex:1;min-width:0}
+  ul.acum .nom{display:block;font-size:13.5px;font-weight:600;color:var(--tinta);
+               line-height:1.3;overflow-wrap:anywhere}
+  ul.acum .sku{display:block;font-size:11.5px;color:var(--suave);margin-top:1px;
+               font-variant-numeric:tabular-nums}
   ul.acum .tot{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;
                min-width:30px;text-align:right}
   ul.acum button{width:36px;height:36px;flex:none;background:var(--papel);
@@ -430,6 +432,32 @@
   .edadAv.viejo{background:#FDF2F1;border-color:#F2CFCA;color:#8C3227}
   .edadAv.viejo b{color:#7A1E14}
 
+  /* ---------- La foto en grande ---------- */
+  .fotoBtn{position:relative;flex:none;padding:0;border:none;background:none;
+           line-height:0;border-radius:8px;overflow:hidden}
+  .fotoBtn:empty,.fotoBtn.sinFoto{display:none}
+  .fotoBtn .lupa{position:absolute;right:3px;bottom:3px;width:19px;height:19px;
+                 border-radius:6px;background:rgba(12,22,28,.66);color:#fff;
+                 font-size:11px;line-height:19px;text-align:center}
+
+  #cuadroFoto{display:none;position:fixed;inset:0;z-index:80;align-items:center;
+              justify-content:center;padding:16px}
+  #cuadroFoto.viva{display:flex}
+  #cuadroFoto .velo{position:absolute;inset:0;background:rgba(10,18,24,.88)}
+  #cuadroFoto .caja{position:relative;width:100%;max-width:460px;max-height:92vh;
+                    display:flex;flex-direction:column;gap:12px}
+  #cuadroFoto img{width:100%;max-height:68vh;object-fit:contain;border-radius:14px;
+                  background:#fff}
+  #cuadroFoto .pie{background:#fff;border-radius:14px;padding:13px 15px}
+  #cuadroFoto .prod{font-size:17px;font-weight:700;line-height:1.3}
+  #cuadroFoto .meta{font-size:14px;color:var(--suave);margin-top:3px}
+  #cuadroFoto .sku{font-size:12.5px;color:var(--suave);margin-top:5px;
+                   font-variant-numeric:tabular-nums}
+  #cuadroFoto .cerrar{position:absolute;top:-6px;right:-2px;z-index:2;width:40px;height:40px;
+                      padding:0;border-radius:50%;background:rgba(255,255,255,.95);
+                      border:none;color:var(--tinta);font-size:17px;
+                      box-shadow:0 2px 10px rgba(0,0,0,.4)}
+
   #cuadroEdad{display:none;position:fixed;inset:0;z-index:70;align-items:center;
               justify-content:center;padding:16px}
   #cuadroEdad.viva{display:flex}
@@ -554,7 +582,10 @@
   <div id="modoEscaneo">
       <div class="tarjeta" id="tarjeta">
         <div class="cuerpo">
-          <img id="tFoto" alt="">
+          <button type="button" class="fotoBtn" id="btnFoto" aria-label="Ver la foto en grande">
+            <img id="tFoto" alt="">
+            <span class="lupa" aria-hidden="true">⤢</span>
+          </button>
           <div class="dat">
             <div class="prod" id="tProd">Sin escaneos todavía</div>
             <div class="meta" id="tMeta">El primer disparo aparece aquí</div>
@@ -742,6 +773,19 @@
 </div>
 
 <!-- ============ Con qué stock estás contando ============ -->
+<div id="cuadroFoto" role="dialog" aria-modal="true" aria-labelledby="cfProd">
+  <div class="velo" id="cfVelo"></div>
+  <div class="caja">
+    <button type="button" class="cerrar" id="cfCerrar" aria-label="Cerrar la foto">✕</button>
+    <img id="cfFoto" alt="">
+    <div class="pie">
+      <div class="prod" id="cfProd"></div>
+      <div class="meta" id="cfMeta"></div>
+      <div class="sku" id="cfSku"></div>
+    </div>
+  </div>
+</div>
+
 <div id="cuadroEdad">
   <div class="velo"></div>
   <div class="caja">
@@ -1004,6 +1048,33 @@ function marcarDeshacer(sku,n){
 function llevas(n){
   var c=$('tLlevasN');
   if(c)c.textContent=(n===null||n===undefined)?'':n;
+}
+
+/** Sin foto no hay botón que tocar: se esconde en vez de dejar un hueco. */
+function ponerFoto(src){
+  var i=$('tFoto'), b=$('btnFoto');
+  if(src){ i.src=src; b.classList.remove('sinFoto'); }
+  else   { i.removeAttribute('src'); b.classList.add('sinFoto'); }
+}
+
+/** La foto en grande, con el nombre y la talla debajo. */
+function abrirFoto(){
+  var src=$('tFoto').getAttribute('src');
+  if(!src)return;
+  $('cfFoto').src=src;
+  var prod=$('tProd').textContent;
+  $('cfFoto').alt=prod;
+  $('cfProd').textContent=prod;
+  $('cfMeta').textContent=$('tMeta').textContent;
+  // el pie de la tarjeta trae el "· +2" del último disparo: aquí estorba
+  $('cfSku').textContent=$('tSku').textContent.split('·')[0].trim();
+  $('cuadroFoto').classList.add('viva');
+  $('cfCerrar').focus();
+}
+function cerrarFoto(){
+  $('cuadroFoto').classList.remove('viva');
+  $('cfFoto').removeAttribute('src');
+  foco();
 }
 
 // Nombres de antes, para no tocar el resto del código
@@ -1474,7 +1545,7 @@ function iniciarConteo(){
 /** A contar. La primera vez que esta persona llega aquí, sale la guía. */
 function entrarAContar(){
   ver('pContar');
-  mostrarCtrl(true); pintarBulto(); llevas(null);
+  mostrarCtrl(true); pintarBulto(); llevas(null); ponerFoto('');
   if(!guiaYaVista()) setTimeout(abrirGuia,450);
 }
 
@@ -1633,6 +1704,13 @@ $('edad').onclick=function(){
   $('cuadroEdad').classList.add('viva');
 };
 $('ceCerrar').onclick=function(){ $('cuadroEdad').classList.remove('viva'); foco(); };
+
+$('btnFoto').onclick=abrirFoto;
+$('cfCerrar').onclick=cerrarFoto;
+$('cfVelo').onclick=cerrarFoto;
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&$('cuadroFoto').classList.contains('viva'))cerrarFoto();
+});
 $('ceBajar').onclick=function(){
   $('cuadroEdad').classList.remove('viva');
   $('recargarCat').click();
@@ -1771,7 +1849,7 @@ function registrar(sku,cant,metodo){
 
   if(!item&&metodo==='escaneo'){
     t.classList.add('mal');
-    $('tFoto').removeAttribute('src');
+    ponerFoto('');
     var vacio=!S.lista.length;
     $('tProd').textContent=vacio?'El catálogo no se descargó':'SKU no está en el catálogo';
     $('tMeta').textContent=vacio?'Toca "volver a bajar" antes de seguir':'Consultando Dash…';
@@ -1797,7 +1875,7 @@ function registrar(sku,cant,metodo){
 
   if(metodo==='escaneo'){
     t.classList.add('ok');
-    if(item.f)$('tFoto').src=item.f; else $('tFoto').removeAttribute('src');
+    ponerFoto(item.f||'');
     $('tProd').textContent=item.p;
     $('tMeta').textContent='Talla '+item.t+' · '+item.c+(S.verStock?(' · sistema: '+item.k):'');
     $('tSku').textContent=sku+'  ·  +'+cant;
@@ -1877,8 +1955,12 @@ function pintarAcum(){
   $('acumulado').innerHTML=llaves.map(function(k,i){
     var a=S.acum[k];
     return '<li'+(i===0?' class="nuevo"':'')+'>'+
-      '<span class="sku">'+esc(k)+'</span>'+
-      '<span class="nom">'+esc(a.prod)+' · '+esc(String(a.talla))+'</span>'+
+      '<span class="txt">'+
+        '<span class="nom">'+esc(a.prod)+
+          (a.talla?(' · '+esc(String(a.talla))):'')+
+          (a.color?(' · '+esc(String(a.color))):'')+'</span>'+
+        '<span class="sku">'+esc(k)+'</span>'+
+      '</span>'+
       '<span class="tot">'+a.total+'</span>'+
       '<button data-sku="'+esc(k)+'" data-a="editar">✎</button>'+
       '<button data-sku="'+esc(k)+'" data-a="borrar" class="borrar">✕</button>'+
