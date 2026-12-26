@@ -779,12 +779,19 @@ function abrirDB(){return new Promise(function(r){
   q.onupgradeneeded=function(e){e.target.result.createObjectStore('catalogos',{keyPath:'sesion'});};
   q.onsuccess=function(e){DB=e.target.result;r();};
   q.onerror=function(){r();};});}
-function guardarCat(s,i){if(DB)try{DB.transaction('catalogos','readwrite').objectStore('catalogos').put({sesion:s,items:i});}catch(e){}}
+// Los sellos viajan con el catálogo: sin ellos no se sabe de qué hora es el
+// stock cuando la copia sale del celular en vez del servidor.
+function guardarCat(s,i){if(DB)try{DB.transaction('catalogos','readwrite')
+  .objectStore('catalogos').put({sesion:s,items:i,sellos:S.sellos||null});}catch(e){}}
 function leerCat(s){return new Promise(function(r){
   if(!DB)return r(null);
   try{
     var q=DB.transaction('catalogos').objectStore('catalogos').get(s);
-    q.onsuccess=function(){r(q.result?q.result.items:null);};q.onerror=function(){r(null);};
+    q.onsuccess=function(){
+      if(q.result&&q.result.sellos&&!S.sellos)S.sellos=q.result.sellos;
+      r(q.result?q.result.items:null);
+    };
+    q.onerror=function(){r(null);};
   }catch(e){r(null);}});}
 
 function guardarCola(){try{localStorage.setItem('cola',JSON.stringify(S.cola));}catch(e){}}
@@ -1388,9 +1395,24 @@ function cargarCatalogo(){
   $('txtCargando').textContent='Descargando catálogo…';
   leerCat(S.sesion.id).then(function(g){
     bajarOtros();
-    if(g&&g.length){ indexar(g); entrarAContar(); return; }
+    if(g&&g.length){
+      indexar(g);
+      if(!S.sellos||!S.sellos.inicioMs)pedirSellos();
+      entrarAContar();
+      return;
+    }
     bajarCat(0,[]);
   });
+}
+
+/** Para los catálogos que ya estaban guardados antes de que existiera el aviso. */
+function pedirSellos(){
+  api('getCatalogo',{desde:0,limite:1}).then(function(r){
+    if(!r||!r.ok||!r.sellos)return;
+    S.sellos=r.sellos;
+    guardarCat(S.sesion.id,S.lista);
+    pintarEdad();
+  }).catch(function(){});
 }
 
 function falla(msj){
