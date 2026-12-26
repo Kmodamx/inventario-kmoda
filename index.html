@@ -66,6 +66,7 @@
   .peligro{background:var(--ambar);color:#fff;border:none}
   .aviso{color:var(--rojo);margin-top:10px;font-weight:600;min-height:22px}
   .aviso.bien{color:var(--verde)}
+  .aviso.nota{color:#7A4A08;font-weight:600}
 
   /* ---------- PIN ---------- */
   #pPin{max-width:380px;padding-top:28px}
@@ -458,6 +459,78 @@
                       border:none;color:var(--tinta);font-size:17px;
                       box-shadow:0 2px 10px rgba(0,0,0,.4)}
 
+  /* ---------- Configuración (solo admin) ---------- */
+  .cfgTop{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .cfgAtras{flex:none;width:38px;height:38px;padding:0;font-size:20px;background:var(--blanco);
+            border:1px solid var(--linea);border-radius:10px;color:var(--tinta)}
+  .cfgTop h1{margin:0;font-size:21px}
+  .cfgTarjeta{display:block;width:100%;text-align:left;background:var(--blanco);
+              border:1px solid var(--linea);border-radius:13px;padding:14px;margin-bottom:10px}
+  .cfgTarjeta .t{display:block;font-size:16px;font-weight:700;color:var(--tinta)}
+  .cfgTarjeta .d{display:block;font-size:12.5px;color:var(--suave);margin-top:2px}
+  .cfgBarra{display:flex;align-items:center;gap:8px;margin:10px 0}
+  .cfgBarra span{flex:1;font-size:12.5px;color:var(--suave)}
+  .cfgBarra button{flex:none;width:auto;margin:0;padding:7px 13px;font-size:13px;
+                   font-weight:700;background:var(--blanco);border:1px solid var(--linea);
+                   border-radius:999px;color:var(--azul)}
+  .cfgLista{list-style:none;margin:0 0 10px;padding:0;background:var(--blanco);
+            border:1px solid var(--linea);border-radius:12px;overflow:hidden}
+  .cfgLista li{display:flex;align-items:center;gap:9px;padding:10px 12px;
+               border-bottom:1px solid var(--papel)}
+  .cfgLista li:last-child{border-bottom:none}
+  .cfgLista .txt{flex:1;min-width:0}
+  .cfgLista .n{display:block;font-size:14.5px;font-weight:600;color:var(--tinta)}
+  .cfgLista .d{display:block;font-size:11.5px;color:var(--suave);margin-top:1px}
+  .cfgLista li.baja{background:var(--papel)}
+  .cfgLista li.baja .n{color:var(--suave);text-decoration:line-through}
+  .cfgLista .pin{flex:none;font-size:12.5px;color:#8B98A3;letter-spacing:.1em}
+  .cfgLista .mini{flex:none;width:34px;height:34px;padding:0;font-size:13px;
+                  background:var(--papel);border:1px solid var(--linea);
+                  border-radius:8px;color:var(--tinta)}
+  .cfgLista .mini.no{opacity:.4}
+  .cfgLista .mini.quita{color:var(--rojo)}
+  .cfgLista input.zn{flex:1;min-width:0;border:1px solid var(--linea);border-radius:8px;
+                     padding:8px 9px;font-size:14px;font-family:inherit}
+
+  #cfgFicha{display:none;position:fixed;inset:0;z-index:72;align-items:center;
+            justify-content:center;padding:14px}
+  #cfgFicha.viva{display:flex}
+  #cfgFicha .velo{position:absolute;inset:0;background:rgba(10,18,24,.74)}
+  #cfgFicha .caja{position:relative;width:100%;max-width:430px;max-height:94vh;overflow:auto;
+                  background:#fff;border-radius:18px;padding:18px;
+                  box-shadow:0 12px 44px rgba(0,0,0,.45)}
+  #cfgFicha h3{margin:0 0 12px;font-size:20px}
+  #cfgFicha .campo{display:block;font-size:11.5px;color:var(--suave);margin:0 0 5px}
+  #cfgFicha input[type=text]{width:100%;box-sizing:border-box;border:1px solid var(--linea);
+                             border-radius:9px;padding:11px;font-size:16px;font-family:inherit}
+  .pieChico{margin:6px 0 14px;font-size:11.5px;color:var(--suave);line-height:1.45}
+  .cfgRol{display:flex;gap:8px;margin-top:14px}
+  .cfgRol button{flex:1;margin:0;padding:11px 0;font-size:13.5px;font-weight:600;
+                 background:var(--blanco);border:1px solid var(--linea);border-radius:9px;
+                 color:var(--suave)}
+  .cfgRol button.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+  body.tema-fco .cfgRol button.on{background:#000;border-color:#000}
+  .cfgSwitch{display:flex;align-items:center;gap:12px;padding:11px 0;
+             border-top:1px solid var(--papel)}
+  .cfgSwitch span{flex:1;min-width:0}
+  .cfgSwitch b{display:block;font-size:14px;font-weight:600;color:var(--tinta)}
+  .cfgSwitch i{display:block;font-size:11.5px;color:var(--suave);font-style:normal;margin-top:1px}
+  .cfgSwitch input{flex:none;width:46px;height:27px;margin:0}
+  .cfgPin{display:flex;align-items:center;gap:8px;margin-top:12px;
+          border-top:1px solid var(--papel);padding-top:12px}
+  .cfgPin .n{flex:1;font-size:24px;font-weight:700;letter-spacing:.14em;color:#8B98A3;
+             font-variant-numeric:tabular-nums}
+  .cfgPin .n.visible{color:var(--tinta)}
+  .cfgPin button{flex:none;width:auto;margin:0;height:42px;padding:0 13px;font-size:13px;
+                 font-weight:700;background:var(--papel);border:1px solid var(--linea);
+                 border-radius:10px;color:var(--tinta)}
+  #cfgFicha .pareja{display:flex;gap:10px;margin-top:14px}
+  #cfgFicha .pareja button{flex:1;margin:0;padding:13px 0;font-size:15px;border-radius:11px}
+  #cfgFicha .cancelar{background:#fff;border:1px solid var(--linea);color:var(--suave)}
+  #cfgFicha .guardar{background:var(--azul);color:#fff;font-weight:700;border:none}
+  .cfgBaja{width:100%;margin:10px 0 0;padding:12px 0;font-size:14px;font-weight:700;
+           background:#fff;border:1px solid #F0CFCB;border-radius:11px;color:#B91C1C}
+
   #cuadroEdad{display:none;position:fixed;inset:0;z-index:70;align-items:center;
               justify-content:center;padding:16px}
   #cuadroEdad.viva{display:flex}
@@ -562,6 +635,7 @@
   <button class="principal" id="btnRevisar" style="display:none">Revisar mis diferencias</button>
   <button class="secundaria" id="btnAutorizar" style="display:none">Autorizar entradas sin ubicación (20 min)</button>
   <button class="secundaria" id="btnUbic" style="display:none">Registrar esta ubicación como la sucursal</button>
+  <button class="secundaria" id="btnConfig" style="display:none">Configuración</button>
   <p class="pie" id="estadoUbic" style="display:none"></p>
   <p class="aviso" id="avisoSesion"></p>
 </section>
@@ -709,6 +783,93 @@
 
   <button class="secundaria peligro" id="btnTermine">Terminé mi zona</button>
 </section>
+
+<!-- ============ 3b. Configuración (solo admin) ============ -->
+<section class="pantalla" id="pConfig">
+  <div class="cfgTop">
+    <button class="cfgAtras" id="cfgAtras" aria-label="Volver">‹</button>
+    <h1 id="cfgTitulo">Configuración</h1>
+  </div>
+
+  <!-- menú -->
+  <div id="cfgMenu">
+    <p class="pie">Lo que antes se tocaba abriendo el Sheet. Solo tú ves esta pantalla.</p>
+    <button class="cfgTarjeta" id="cfgIrPersonal">
+      <span class="t">Personal</span>
+      <span class="d">Rol, sin etiqueta, ver stock y PIN</span>
+    </button>
+    <button class="cfgTarjeta" id="cfgIrZonas">
+      <span class="t">Zonas</span>
+      <span class="d">Cómo se parte la tienda para contar</span>
+    </button>
+    <p class="pie">La ubicación de cada tienda se registra desde la pantalla de sesión, parado dentro de la tienda.</p>
+  </div>
+
+  <!-- personal -->
+  <div id="cfgPersonal" style="display:none">
+    <div class="pestanas" id="cfgSucs"></div>
+    <div class="cfgBarra">
+      <span id="cfgCuenta"></span>
+      <button id="cfgAgregar">+ Agregar</button>
+    </div>
+    <ul class="cfgLista" id="cfgGente"></ul>
+    <p class="pie">Los PIN salen tapados. Se destapan de uno en uno, dentro de la ficha.</p>
+  </div>
+
+  <!-- zonas -->
+  <div id="cfgZonas" style="display:none">
+    <div class="pestanas" id="cfgSucsZ"></div>
+    <p class="pie">Cada quien elige su zona antes de disparar. Ponles el nombre que usan ellas en la tienda.</p>
+    <ul class="cfgLista" id="cfgListaZ"></ul>
+    <button class="secundaria" id="cfgAddZona">+ Agregar zona</button>
+    <button class="secundaria" id="cfgAlfab">Ordenar de la A a la Z</button>
+    <button class="principal" id="cfgGuardarZ">Guardar las zonas</button>
+    <p class="aviso" id="cfgAvisoZ"></p>
+  </div>
+
+  <p class="aviso" id="cfgAviso"></p>
+</section>
+
+<!-- ficha de una persona -->
+<div id="cfgFicha">
+  <div class="velo" id="cfVelo2"></div>
+  <div class="caja">
+    <h3 id="cfNombreTit">Persona</h3>
+
+    <label class="campo" for="cfNombre">Nombre</label>
+    <input type="text" id="cfNombre" maxlength="40" autocomplete="off">
+
+    <div class="cfgRol">
+      <button data-rol="conteo" id="cfRolC">Conteo</button>
+      <button data-rol="supervisora" id="cfRolS">Supervisora</button>
+    </div>
+    <p class="pieChico">Supervisora cierra el conteo, ve el avance de todas y autoriza entradas sin GPS.</p>
+
+    <label class="cfgSwitch">
+      <span><b>Sin etiqueta</b><i>Buscar por nombre lo que no trae código</i></span>
+      <input type="checkbox" id="cfManual">
+    </label>
+    <label class="cfgSwitch">
+      <span><b>Ver stock del sistema</b><i>Le aparece cuánto dice Dash de cada prenda</i></span>
+      <input type="checkbox" id="cfVerStock">
+    </label>
+
+    <div class="cfgPin" id="cfgPinCaja">
+      <span class="n" id="cfPinTxt">••••••</span>
+      <button id="cfPinVer" aria-label="Destapar el PIN">👁</button>
+      <button id="cfPinNuevo">Regenerar</button>
+    </div>
+    <p class="pieChico" id="cfPinPie">Al destaparlo se vuelve a tapar solo a los 20 segundos.</p>
+
+    <p class="aviso" id="cfAvisoFicha"></p>
+
+    <div class="pareja">
+      <button class="cancelar" id="cfCancelar">Cancelar</button>
+      <button class="guardar" id="cfGuardar">Guardar</button>
+    </div>
+    <button class="cfgBaja" id="cfBaja">Dar de baja</button>
+  </div>
+</div>
 
 <!-- ============ 4. Avance ============ -->
 <section class="pantalla" id="pAvance">
@@ -1086,7 +1247,7 @@ function sDupe(){avisar('dupe');}
 // Navegación
 // ===================================================================
 function ver(id){
-  ['pPin','pSesion','pContar','pAvance','pRevision','pCargando'].forEach(function(p){
+  ['pPin','pSesion','pContar','pAvance','pRevision','pCargando','pConfig'].forEach(function(p){
     $(p).classList.toggle('viva',p===id);});
   if(id==='pContar'&&$('modoEscaneo').style.display!=='none')foco();
   window.scrollTo(0,0);
@@ -1225,6 +1386,7 @@ function entrarConPin(){
 function aplicarArranque(a){
   S.usuario=a.usuario; S.sucursal=a.sucursal;
   S.supervisor=!!a.supervisor; S.manual=a.manual!==false; S.verStock=!!a.verStock;
+  S.admin=!!a.admin;
   S.sesion=a.sesion||null; S.ubicacion=a.ubicacion||null;
 
   $('hQuien').textContent=S.usuario;
@@ -1233,6 +1395,7 @@ function aplicarArranque(a){
   aplicarTema(S.sucursal);
   $('barra').style.display='flex';
   $('tabManual').style.display=S.manual?'block':'none';
+  $('btnConfig').style.display=S.admin?'block':'none';
 
   cargarZonas(a.zonas);
   recuperarLocal();
@@ -2862,6 +3025,257 @@ abrirDB().then(function(){
   }
   reanudar();
 });
+
+// ===================================================================
+// Configuración (solo admin)
+// ===================================================================
+var C = { suc:'', gente:[], zonas:[], sesionAbierta:false, editando:null, pinVisible:null };
+
+function abrirConfig(){
+  C.suc=S.sucursal;
+  ver('pConfig');
+  verConfigMenu();
+}
+function verConfigMenu(){
+  $('cfgTitulo').textContent='Configuración';
+  $('cfgMenu').style.display='block';
+  $('cfgPersonal').style.display='none';
+  $('cfgZonas').style.display='none';
+  $('cfgAviso').textContent='';
+}
+$('btnConfig').onclick=abrirConfig;
+$('cfgAtras').onclick=function(){
+  if($('cfgMenu').style.display==='none')return verConfigMenu();
+  ver('pSesion');
+};
+
+/** Las dos sucursales se eligen arriba; el admin no está atado a la suya. */
+function pintarSucs(donde,alCambiar){
+  var h=$(donde); h.innerHTML='';
+  ['Caucel','Fco'].forEach(function(x){
+    var b=document.createElement('button');
+    b.textContent=(x==='Fco')?'Fco Montejo':x;
+    if(x===C.suc)b.className='activo';
+    b.onclick=function(){ C.suc=x; alCambiar(); };
+    h.appendChild(b);
+  });
+}
+
+function traerConfig(despues){
+  $('cfgAviso').textContent='Cargando…';
+  api('getConfig',{suc:C.suc}).then(function(r){
+    if(!r||!r.ok){ $('cfgAviso').textContent=(r&&r.error)||'No se pudo cargar'; return; }
+    C.gente=r.gente||[]; C.zonas=r.zonas||[]; C.sesionAbierta=!!r.sesionAbierta;
+    $('cfgAviso').textContent='';
+    despues();
+  }).catch(function(e){ $('cfgAviso').textContent='Sin conexión: '+(e.message||e); });
+}
+
+// ---------------------------------------------------------------- personal
+$('cfgIrPersonal').onclick=function(){
+  $('cfgTitulo').textContent='Personal';
+  $('cfgMenu').style.display='none';
+  $('cfgPersonal').style.display='block';
+  traerConfig(pintarGente);
+};
+
+function pintarGente(){
+  pintarSucs('cfgSucs',function(){ traerConfig(pintarGente); });
+  var act=C.gente.filter(function(g){return g.activa;}).length;
+  var baj=C.gente.length-act;
+  $('cfgCuenta').textContent=act+(act===1?' activa':' activas')+(baj?(' · '+baj+(baj===1?' inactiva':' inactivas')):'');
+
+  var orden=C.gente.slice().sort(function(a,b){
+    if(a.activa!==b.activa)return a.activa?-1:1;
+    return a.nombre.localeCompare(b.nombre);
+  });
+  $('cfgGente').innerHTML=orden.map(function(g){
+    var marcas=[g.rol==='supervisora'?'Supervisora':'Conteo'];
+    if(g.manual)marcas.push('sin etiqueta');
+    if(g.verStock)marcas.push('ve stock');
+    var pie=g.activa?marcas.join(' · ')
+                    :'Inactiva · su conteo viejo se conserva';
+    if(g.activa&&g.contando)pie+=' · contando '+g.contando;
+    return '<li class="'+(g.activa?'':'baja')+'" data-n="'+esc(g.nombre)+'">'+
+      '<span class="txt"><span class="n">'+esc(g.nombre)+(g.soyYo?' (tú)':'')+'</span>'+
+      '<span class="d">'+esc(pie)+'</span></span>'+
+      (g.tienePin?'<span class="pin">••••••</span>':'<span class="pin">sin PIN</span>')+
+      '<button class="mini" data-a="abrir">›</button></li>';
+  }).join('');
+}
+
+$('cfgGente').addEventListener('click',function(ev){
+  var li=ev.target.closest('li'); if(!li)return;
+  var g=C.gente.filter(function(x){return x.nombre===li.dataset.n;})[0];
+  if(g)abrirFicha(g);
+});
+$('cfgAgregar').onclick=function(){
+  abrirFicha({nombre:'',rol:'conteo',manual:true,verStock:false,activa:true,
+              tienePin:false,contando:0,soyYo:false,nueva:true});
+};
+
+// ---------------------------------------------------------------- ficha
+function abrirFicha(g){
+  C.editando=g; C.pinVisible=null;
+  $('cfNombreTit').textContent=g.nueva?'Nueva persona':g.nombre;
+  $('cfNombre').value=g.nombre;
+  marcarRol(g.rol);
+  $('cfManual').checked=!!g.manual;
+  $('cfVerStock').checked=!!g.verStock;
+  $('cfPinTxt').textContent=g.tienePin?'••••••':'se genera al guardar';
+  $('cfPinTxt').className='n';
+  $('cfgPinCaja').style.display=g.nueva?'none':'flex';
+  $('cfPinPie').style.display=g.nueva?'none':'block';
+  $('cfAvisoFicha').textContent='';
+  $('cfAvisoFicha').className='aviso';
+
+  // Antes de sacar a alguien, hay que ver lo que lleva contado
+  if(g.contando)
+    aviso('cfAvisoFicha', g.nombre+' lleva '+g.contando+' piezas en la sesión abierta. '+
+          'Darla de baja la dejaría fuera a media zona.','ambar');
+  else if(g.soyYo)
+    aviso('cfAvisoFicha','Eres tú: no puedes bajarte de rol ni darte de baja desde aquí.','ambar');
+
+  $('cfBaja').style.display=(g.nueva||g.soyYo)?'none':'block';
+  $('cfBaja').textContent=g.activa?'Dar de baja':'Volver a dar de alta';
+  $('cfgFicha').classList.add('viva');
+  $('cfNombre').focus();
+}
+/** La clase .aviso ya pinta rojo; .bien pinta verde; .nota es informativa. */
+function aviso(id,txt,clase){
+  var e=$(id); e.textContent=txt;
+  e.className='aviso'+(clase==='bueno'?' bien':(clase==='ambar'?' nota':''));
+}
+function marcarRol(r){
+  $('cfRolC').classList.toggle('on',r!=='supervisora');
+  $('cfRolS').classList.toggle('on',r==='supervisora');
+}
+$('cfRolC').onclick=function(){ marcarRol('conteo'); };
+$('cfRolS').onclick=function(){ marcarRol('supervisora'); };
+function cerrarFicha(){ $('cfgFicha').classList.remove('viva'); C.editando=null; }
+$('cfCancelar').onclick=cerrarFicha;
+$('cfVelo2').onclick=cerrarFicha;
+
+$('cfGuardar').onclick=function(){
+  var g=C.editando; if(!g)return;
+  var datos={ nombre:$('cfNombre').value.trim(),
+              rol:$('cfRolS').classList.contains('on')?'supervisora':'conteo',
+              manual:$('cfManual').checked, verStock:$('cfVerStock').checked,
+              activa:g.activa!==false };
+  if(!datos.nombre)return aviso('cfAvisoFicha','Falta el nombre','');
+  aviso('cfAvisoFicha','Guardando…');
+  api('guardarPersona',{suc:C.suc, original:g.nueva?'':g.nombre, datos:datos,
+                        dispositivo:S.dispositivo}).then(function(r){
+    if(!r||!r.ok)return aviso('cfAvisoFicha',(r&&r.error)||'No se pudo guardar','');
+    cerrarFicha(); traerConfig(pintarGente);
+  }).catch(function(e){ aviso('cfAvisoFicha','Sin conexión: '+(e.message||e),''); });
+};
+
+$('cfBaja').onclick=function(){
+  var g=C.editando; if(!g)return;
+  var dar=!g.activa;
+  var m=dar?('¿Volver a dar de alta a '+g.nombre+'?')
+           :('¿Dar de baja a '+g.nombre+'?\n\nNo se borra: su conteo viejo se conserva y deja de poder entrar.');
+  if(!confirm(m))return;
+  aviso('cfAvisoFicha','Guardando…');
+  api(dar?'altaPersona':'bajaPersona',{suc:C.suc,nombre:g.nombre,
+       dispositivo:S.dispositivo}).then(function(r){
+    if(!r||!r.ok)return aviso('cfAvisoFicha',(r&&r.error)||'No se pudo','');
+    cerrarFicha(); traerConfig(pintarGente);
+  }).catch(function(e){ aviso('cfAvisoFicha','Sin conexión: '+(e.message||e),''); });
+};
+
+/** Destapado 20 segundos: con el PIN en pantalla, una foto en el mostrador basta. */
+$('cfPinVer').onclick=function(){
+  var g=C.editando; if(!g||g.nueva)return;
+  if(C.pinVisible){ taparPin(); return; }
+  api('verPin',{suc:C.suc,nombre:g.nombre}).then(function(r){
+    if(!r||!r.ok)return aviso('cfAvisoFicha',(r&&r.error)||'No se pudo','');
+    $('cfPinTxt').textContent=r.pin||'sin PIN';
+    $('cfPinTxt').className='n visible';
+    C.pinVisible=setTimeout(taparPin,20000);
+  }).catch(function(){ aviso('cfAvisoFicha','Sin conexión',''); });
+};
+function taparPin(){
+  if(C.pinVisible)clearTimeout(C.pinVisible);
+  C.pinVisible=null;
+  $('cfPinTxt').textContent='••••••';
+  $('cfPinTxt').className='n';
+}
+$('cfPinNuevo').onclick=function(){
+  var g=C.editando; if(!g||g.nueva)return;
+  if(!confirm('¿Generar un PIN nuevo para '+g.nombre+'?\n\nEl anterior deja de servir para entrar. Si está contando ahora, termina su zona sin problema.'))return;
+  aviso('cfAvisoFicha','Generando…');
+  api('regenerarPin',{suc:C.suc,nombre:g.nombre,dispositivo:S.dispositivo}).then(function(r){
+    if(!r||!r.ok)return aviso('cfAvisoFicha',(r&&r.error)||'No se pudo','');
+    taparPin();
+    $('cfPinTxt').textContent=r.pin; $('cfPinTxt').className='n visible';
+    C.pinVisible=setTimeout(taparPin,20000);
+    aviso('cfAvisoFicha','PIN nuevo. Anótalo antes de que se tape.','bueno');
+    g.tienePin=true;
+  }).catch(function(){ aviso('cfAvisoFicha','Sin conexión',''); });
+};
+
+// ---------------------------------------------------------------- zonas
+var Z=[];
+$('cfgIrZonas').onclick=function(){
+  $('cfgTitulo').textContent='Zonas';
+  $('cfgMenu').style.display='none';
+  $('cfgZonas').style.display='block';
+  traerConfig(pintarZonas);
+};
+function pintarZonas(){
+  pintarSucs('cfgSucsZ',function(){ traerConfig(pintarZonas); });
+  Z=C.zonas.map(function(z){ return {nombre:z.nombre, conteo:z.conteo}; });
+  dibujarZonas();
+}
+function dibujarZonas(){
+  $('cfgListaZ').innerHTML=Z.map(function(z,i){
+    var fijo=z.conteo>0;
+    return '<li>'+
+      '<input class="zn" type="text" maxlength="40" value="'+esc(z.nombre)+'" data-i="'+i+'" aria-label="Nombre de la zona">'+
+      '<button class="mini" data-a="sube" data-i="'+i+'" aria-label="Subir"'+(i===0?' disabled':'')+'>↑</button>'+
+      '<button class="mini" data-a="baja" data-i="'+i+'" aria-label="Bajar"'+(i===Z.length-1?' disabled':'')+'>↓</button>'+
+      '<button class="mini quita'+(fijo?' no':'')+'" data-a="quita" data-i="'+i+'" aria-label="Quitar"'+
+        (fijo?' disabled title="Ya hay '+z.conteo+' piezas contadas aquí"':'')+'>✕</button>'+
+      '</li>';
+  }).join('');
+  var fijas=Z.filter(function(z){return z.conteo>0;});
+  $('cfgAvisoZ').className='aviso';
+  $('cfgAvisoZ').textContent = fijas.length
+    ? ('No se pueden quitar '+fijas.map(function(z){return z.nombre;}).join(', ')+
+       ': ya hay conteo ahí. Renombrarlas sí se puede.')
+    : '';
+}
+$('cfgListaZ').addEventListener('input',function(ev){
+  var i=ev.target.dataset.i;
+  if(i!==undefined&&Z[i])Z[i].nombre=ev.target.value;
+});
+$('cfgListaZ').addEventListener('click',function(ev){
+  var b=ev.target.closest('button'); if(!b||b.disabled)return;
+  var i=Number(b.dataset.i);
+  if(b.dataset.a==='sube'&&i>0){ var a=Z[i-1]; Z[i-1]=Z[i]; Z[i]=a; }
+  else if(b.dataset.a==='baja'&&i<Z.length-1){ var c=Z[i+1]; Z[i+1]=Z[i]; Z[i]=c; }
+  else if(b.dataset.a==='quita'){ Z.splice(i,1); }
+  dibujarZonas();
+});
+$('cfgAddZona').onclick=function(){ Z.push({nombre:'',conteo:0}); dibujarZonas(); };
+$('cfgAlfab').onclick=function(){
+  Z.sort(function(a,b){ return a.nombre.localeCompare(b.nombre,'es'); });
+  dibujarZonas();
+};
+$('cfgGuardarZ').onclick=function(){
+  var lista=Z.map(function(z){return z.nombre.trim();}).filter(function(z){return z;});
+  if(!lista.length)return aviso('cfgAvisoZ','Tiene que quedar al menos una zona','');
+  aviso('cfgAvisoZ','Guardando…');
+  api('guardarZonas',{suc:C.suc,lista:lista,dispositivo:S.dispositivo}).then(function(r){
+    if(!r||!r.ok)return aviso('cfgAvisoZ',(r&&r.error)||'No se pudo guardar','');
+    aviso('cfgAvisoZ','Guardado. Los celulares lo ven al recargar.','bueno');
+    if(C.suc===S.sucursal)cargarZonas(r.zonas);
+    traerConfig(pintarZonas);
+  }).catch(function(e){ aviso('cfgAvisoZ','Sin conexión: '+(e.message||e),''); });
+};
+
 </script>
 </body>
 </html>
