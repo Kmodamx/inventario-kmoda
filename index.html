@@ -382,6 +382,7 @@
   <button class="principal" id="btnRevisar" style="display:none">Revisar mis diferencias</button>
   <button class="secundaria" id="btnAutorizar" style="display:none">Autorizar entradas sin ubicación (20 min)</button>
   <button class="secundaria" id="btnUbic" style="display:none">Registrar esta ubicación como la sucursal</button>
+  <p class="pie" id="estadoUbic" style="display:none"></p>
   <p class="aviso" id="avisoSesion"></p>
 </section>
 
@@ -845,10 +846,12 @@ function ubicar(){
   navigator.geolocation.getCurrentPosition(function(p){
     S.geo={lat:p.coords.latitude,lng:p.coords.longitude,exactitud:Math.round(p.coords.accuracy||0)};
     $('ubicEstado').textContent='Ubicación lista (±'+S.geo.exactitud+' m)';
+    if(S.sucursal)pintarUbic();      // ya se puede decir a qué distancia estás
   },function(){
     S.geo=null;
     $('ubicEstado').innerHTML='Sin ubicación · <a href="#" id="reUbic">reintentar</a>';
     var a=$('reUbic'); if(a)a.onclick=function(ev){ev.preventDefault();ubicar();};
+    if(S.sucursal)pintarUbic();
   },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
 }
 
@@ -909,7 +912,7 @@ function entrarConPin(){
 function aplicarArranque(a){
   S.usuario=a.usuario; S.sucursal=a.sucursal;
   S.supervisor=!!a.supervisor; S.manual=a.manual!==false; S.verStock=!!a.verStock;
-  S.sesion=a.sesion||null;
+  S.sesion=a.sesion||null; S.ubicacion=a.ubicacion||null;
 
   $('hQuien').textContent=S.usuario;
   $('hDonde').textContent=S.sucursal+(S.sinGps?(' · autorizó '+S.sinGps):'');
@@ -988,9 +991,9 @@ function mostrarSesion(ses){
   $('cajaRefresco').style.display='none';
   $('btnContar').style.display='none';
   $('btnRevisar').style.display='none';
-  $('btnUbic').style.display=S.supervisor?'block':'none';
   $('btnAutorizar').style.display=S.supervisor?'block':'none';
   $('avisoSesion').className='aviso'; $('avisoSesion').textContent='';
+  pintarUbic();
 
   if(!ses){
     $('tSesion').textContent='No hay sesión abierta en '+S.sucursal;
@@ -1089,11 +1092,96 @@ function abrirSesionReal(){
   });
 }
 
+// ===================================================================
+// Ubicación de la sucursal
+// ===================================================================
+function metros(a,b,c,d){
+  var R=6371000, x=(c-a)*Math.PI/180, y=(d-b)*Math.PI/180;
+  var h=Math.sin(x/2)*Math.sin(x/2)+
+        Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);
+  return Math.round(R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h)));
+}
+function lejos(m){
+  return m<1000 ? (m+' m') : ((m/1000).toFixed(1)+' km');
+}
+
+/** Qué hay guardado y a qué distancia estás. Sin esto no se nota una mal tomada. */
+function pintarUbic(){
+  var b=$('btnUbic'), p=$('estadoUbic');
+  if(!S.supervisor){ b.style.display='none'; p.style.display='none'; return; }
+  b.style.display='block'; b.disabled=false; p.style.display='block';
+
+  var u=S.ubicacion;
+  if(!u){
+    b.textContent='Registrar esta ubicación como '+S.sucursal;
+    p.innerHTML='<strong>'+esc(S.sucursal)+' no tiene ubicación registrada.</strong> '+
+      'Párate dentro de la tienda y tócalo. Mientras no la tenga, nadie sale marcado por estar fuera.';
+    return;
+  }
+
+  b.textContent='Volver a registrar la ubicación de '+S.sucursal;
+  var t='Registrada el '+esc(u.fecha||'?')+(u.quien?(' por '+esc(u.quien)):'')+
+        ' · alcance '+u.radio+' m';
+  if(S.geo){
+    var d=metros(S.geo.lat,S.geo.lng,u.lat,u.lng);
+    t+='<br><strong>Ahora estás a '+lejos(d)+'</strong> de ese punto'+
+       (d>u.radio?' — fuera del alcance.':'.');
+  }else{
+    t+='<br>Tu celular todavía no da ubicación, así que no puedo decirte a qué distancia estás.';
+  }
+  t+=' <a href="#" id="borrarUbic">borrar la ubicación</a>';
+  p.innerHTML=t;
+
+  var a=$('borrarUbic');
+  if(a)a.onclick=function(ev){
+    ev.preventDefault();
+    if(!confirm('¿Borrar la ubicación registrada de '+S.sucursal+'?\n\n'+
+                'Sin ubicación nadie sale marcado por estar fuera de la tienda. '+
+                'Es mejor eso que una ubicación mal tomada.'))return;
+    api('borrarUbicacion',{}).then(function(r){
+      if(!r||!r.ok){ $('avisoSesion').textContent=(r&&r.error)||'No se pudo borrar.'; return; }
+      S.ubicacion=null; pintarUbic();
+      $('avisoSesion').className='aviso bien';
+      $('avisoSesion').textContent='Listo, '+S.sucursal+' se quedó sin ubicación registrada.';
+    }).catch(function(e){ $('avisoSesion').textContent=String(e.message||e); });
+  };
+}
+
 $('btnUbic').onclick=function(){
-  if(!S.geo){$('avisoSesion').textContent='Tu celular no tiene ubicación todavía.';return;}
-  api('registrarUbicacion',{lat:S.geo.lat,lng:S.geo.lng,radio:250}).then(function(){
-    $('btnUbic').textContent='Ubicación de '+S.sucursal+' registrada';
-    $('btnUbic').disabled=true;
+  if(!S.geo){
+    $('avisoSesion').className='aviso';
+    $('avisoSesion').textContent='Tu celular no tiene ubicación todavía. '+
+      'Revisa que le hayas dado permiso y espera unos segundos.';
+    return;
+  }
+  var ex=S.geo.exactitud||0;
+  var aviso='Se va a guardar donde estás ahora como la ubicación de '+S.sucursal+'.\n\n';
+  if(S.ubicacion) aviso+='Pisa la que registró '+(S.ubicacion.quien||'alguien')+
+                         ' el '+(S.ubicacion.fecha||'?')+'.\n\n';
+  if(ex>50) aviso+='Ojo: tu GPS trae ±'+ex+' m de error. Sal al frente de la tienda '+
+                   'o espera un poco para que afine.\n\n';
+  aviso+='¿Estás parado dentro de '+S.sucursal+'?';
+  if(!confirm(aviso))return;
+
+  $('btnUbic').disabled=true;
+  $('avisoSesion').className='aviso';
+  $('avisoSesion').textContent='Guardando la ubicación…';
+
+  api('registrarUbicacion',{lat:S.geo.lat,lng:S.geo.lng,radio:250}).then(function(r){
+    $('btnUbic').disabled=false;
+    if(!r||!r.ok){
+      $('avisoSesion').textContent=(r&&r.error)||'No se pudo guardar la ubicación.';
+      return;
+    }
+    S.ubicacion=r.ubicacion||null;
+    pintarUbic();
+    $('avisoSesion').className='aviso bien';
+    $('avisoSesion').textContent='Ubicación de '+S.sucursal+' guardada'+
+      (ex?(' con ±'+ex+' m de exactitud'):'')+'. Desde aquí la app la reconoce.';
+  }).catch(function(e){
+    $('btnUbic').disabled=false;
+    $('avisoSesion').className='aviso';
+    $('avisoSesion').textContent='No se pudo guardar: '+(e.message||e);
   });
 };
 
