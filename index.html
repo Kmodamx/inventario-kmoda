@@ -113,11 +113,13 @@
             border:1px solid var(--linea);border-radius:999px;background:var(--papel)}
   .vivaPie{display:flex;align-items:center;gap:8px;margin-top:9px;
            border-top:1px solid var(--papel);padding-top:8px}
-  .vivaPie input{flex:1;min-width:0;border:none;padding:4px 0;font-size:17px;font-weight:600}
+  .vivaPie input{flex:1;min-width:0;width:0;border:none;padding:4px 0;font-size:16px;font-weight:600}
   .vivaPie #uDeshacer{flex:none;display:none;background:var(--papel);
                       border:1px solid var(--linea);border-radius:9px;
                       padding:7px 11px;font-size:13px;color:var(--tinta)}
   .vivaCaja .info{font-size:12px;color:var(--suave);margin-top:7px;line-height:1.5}
+  #estadoLector:not(:empty){color:var(--rojo);font-weight:600}
+  #estadoLector:not(:empty)::after{content:' · ';color:var(--suave);font-weight:400}
 
   .lector{background:var(--blanco);border:2px dashed var(--linea);border-radius:12px;
           padding:12px;margin-bottom:14px}
@@ -591,7 +593,7 @@
 
       <div class="vivaPie">
         <input type="text" id="entrada" inputmode="none" autocomplete="off" autocorrect="off"
-               autocapitalize="off" spellcheck="false" placeholder="Escanea o teclea el SKU">
+               autocapitalize="off" spellcheck="false" placeholder="Escanea o teclea">
         <button type="button" class="edad" id="edad" title="Qué tan viejo es el stock">
           <span class="foco"></span>
           <span class="txt"><span class="n" id="edadN"></span><span class="d" id="edadD"></span></span>
@@ -600,9 +602,9 @@
       </div>
 
       <div class="info">
-        <span id="estadoLector">Listo para disparar</span>
-        · <span id="infoCat"></span>
-        · <a href="#" id="recargarCat">volver a bajar</a>
+        <span id="estadoLector"></span>
+        <span id="infoCat"></span>
+        <a href="#" id="recargarCat">volver a bajar</a>
         · <a href="#" id="traerConteo">traer mi conteo</a>
         · <a href="#" id="verGuia">la guía</a>
       </div>
@@ -2225,7 +2227,7 @@ function pintarCola(){
   $('txtCola').textContent=n===0?'Todo sincronizado'
     :n+(n===1?' escaneo pendiente de subir':' escaneos pendientes de subir');
   if($('estadoLector').textContent.indexOf('Ya cerraste')<0)
-    $('estadoLector').textContent=navigator.onLine?'Listo para disparar':'Sin señal · se guarda en el celular';
+    $('estadoLector').textContent=navigator.onLine?'':'Sin señal · se guarda en el celular';
 }
 setInterval(sincronizar,4000);
 window.addEventListener('online',sincronizar);
