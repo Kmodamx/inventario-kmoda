@@ -2358,6 +2358,30 @@ $('verLista').onclick=function(ev){
 // ===================================================================
 // Arranque
 // ===================================================================
+/**
+ * El pase dura 12 horas. Si sigue vivo y nadie tocó Salir, se entra directo:
+ * teclear el PIN cada vez que se abre el acceso directo es un estorbo en plena
+ * jornada. Quien preste el celular toca Salir y entonces sí se vuelve a pedir.
+ */
+function reanudar(){
+  var L=leerLocal();
+  if(!L||!L.sid||L.salio)return;        // nunca entró aquí, o se salió a propósito
+  S.sid=L.sid;
+  ver('pCargando');
+  $('txtCargando').textContent='Reanudando tu sesión…';
+  $('btnReintentar').style.display='none';
+  $('btnVolverSesion').style.display='none';
+
+  api('arranque',{}).then(function(r){
+    if(!r||!r.ok){ S.sid=null; ver('pPin'); return; }   // el pase ya venció
+    aplicarArranque(r);
+  }).catch(function(){
+    S.sid=null; ver('pPin');
+    $('avisoPin').className='aviso';
+    $('avisoPin').textContent='Sin señal para reanudar. Intenta de nuevo cuando vuelva.';
+  });
+}
+
 abrirDB().then(function(){
   cargarCola();
   cargarModoAviso();
@@ -2365,7 +2389,9 @@ abrirDB().then(function(){
   ubicar();
   if(API.indexOf('PEGA_AQUI')===0){
     $('avisoPin').textContent='Falta poner la URL de la API en index.html';
+    return;
   }
+  reanudar();
 });
 </script>
 </body>
