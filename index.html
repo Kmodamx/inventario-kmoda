@@ -99,7 +99,7 @@
   .zona-barra select{padding:8px;font-size:16px}
 
   /* ---- Tarjeta viva: el disparo manda ---- */
-  .viva{background:var(--blanco);border:1px solid var(--linea);border-radius:14px;
+  .vivaCaja{background:var(--blanco);border:1px solid var(--linea);border-radius:14px;
         padding:10px;margin-bottom:10px}
   .vivaTop{display:flex;align-items:center;gap:8px;margin-bottom:9px}
   .pestanas.chicas{flex:0 1 auto;gap:0;margin:0;background:var(--papel);
@@ -117,7 +117,7 @@
   .vivaPie #uDeshacer{flex:none;display:none;background:var(--papel);
                       border:1px solid var(--linea);border-radius:9px;
                       padding:7px 11px;font-size:13px;color:var(--tinta)}
-  .viva .info{font-size:12px;color:var(--suave);margin-top:7px;line-height:1.5}
+  .vivaCaja .info{font-size:12px;color:var(--suave);margin-top:7px;line-height:1.5}
 
   .lector{background:var(--blanco);border:2px dashed var(--linea);border-radius:12px;
           padding:12px;margin-bottom:14px}
@@ -146,13 +146,13 @@
                      color:var(--verde);font-variant-numeric:tabular-nums}
   .tarjeta .llevas span{display:block;font-size:9px;letter-spacing:.07em;
                         text-transform:uppercase;color:var(--suave);margin-top:3px}
-  .viva .tarjeta{margin-bottom:0;border-left-width:5px;box-shadow:none;
+  .vivaCaja .tarjeta{margin-bottom:0;border-left-width:5px;box-shadow:none;
                  border-radius:11px;background:transparent}
-  .viva .tarjeta .cuerpo{padding:0 0 0 9px;gap:11px}
-  .viva .tarjeta .franja{margin-top:9px;border-radius:8px}
-  .viva .tarjeta img{width:66px;height:66px}
-  .viva .tarjeta .prod{font-size:16px}
-  .viva .tarjeta .meta{font-size:13.5px}
+  .vivaCaja .tarjeta .cuerpo{padding:0 0 0 9px;gap:11px}
+  .vivaCaja .tarjeta .franja{margin-top:9px;border-radius:8px}
+  .vivaCaja .tarjeta img{width:66px;height:66px}
+  .vivaCaja .tarjeta .prod{font-size:16px}
+  .vivaCaja .tarjeta .meta{font-size:13.5px}
   .tarjeta img{width:88px;height:88px;object-fit:cover;border-radius:8px;
                background:var(--papel);flex:none}
   .tarjeta .prod{font-weight:700;font-size:18px;line-height:1.25}
@@ -332,9 +332,9 @@
   .ultima{display:none;margin-top:10px;border-radius:10px;padding:10px 12px;
           align-items:center;gap:10px}
   .ultima.hay{display:flex}
-  .viva .ultima{margin-top:9px;padding:7px 10px}
-  .viva .ultima .n{font-size:13.5px}
-  .viva .ultima .d{font-size:11.5px}
+  .vivaCaja .ultima{margin-top:9px;padding:7px 10px}
+  .vivaCaja .ultima .n{font-size:13.5px}
+  .vivaCaja .ultima .d{font-size:11.5px}
   .ultima .ico{width:28px;height:28px;border-radius:50%;color:#fff;font-size:15px;flex:none;
                display:flex;align-items:center;justify-content:center}
   .ultima .txt{flex:1;min-width:0}
@@ -540,7 +540,7 @@
 <section class="pantalla" id="pContar">
 
   <!-- La tarjeta viva: lo único que se mira mientras se escanea -->
-  <div class="viva" id="viva">
+  <div class="vivaCaja" id="vivaCaja">
     <div class="vivaTop">
       <div class="pestanas chicas">
         <button id="tabEscaneo" class="activo">Escanear</button>
