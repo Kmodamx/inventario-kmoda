@@ -939,6 +939,7 @@ function entrarConPin(){
       pin=''; pintarPin(); $('avisoPin').textContent='';
       S.sid=r.sid; S.sinGps=r.sinGps?(r.autorizadaPor||'sin autorizar'):'';
       aplicarArranque(r.arranque);
+      guardarLocal();   // deja el pase guardado y limpia el "salio" de la vez pasada
       if(r.sinGps) alert('Entras con la autorización de '+(r.autorizadaPor||'tu supervisor')+
         '.\n\nTu celular no dio ubicación, así que queda registrado.');
     })
