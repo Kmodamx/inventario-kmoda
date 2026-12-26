@@ -3029,10 +3029,11 @@ abrirDB().then(function(){
 // ===================================================================
 // Configuración (solo admin)
 // ===================================================================
-var C = { suc:'', gente:[], zonas:[], sesionAbierta:false, editando:null, pinVisible:null };
+var C = { suc:'', gente:[], zonas:[], sesionAbierta:false, editando:null, pinVisible:null,
+          cache:{}, pinPrevio:null };
 
 function abrirConfig(){
-  C.suc=S.sucursal;
+  C.suc=S.sucursal; C.cache={};
   ver('pConfig');
   verConfigMenu();
 }
@@ -3061,15 +3062,29 @@ function pintarSucs(donde,alCambiar){
   });
 }
 
-function traerConfig(despues){
+/**
+ * Cada viaje al servidor cuesta 1.6 s pase lo que pase, así que las dos
+ * sucursales se piden juntas una vez y después cambiar de pestaña es
+ * instantáneo. Solo se vuelve a pedir cuando algo cambió de verdad.
+ */
+function usarCache(despues){
+  var r=C.cache[C.suc];
+  if(!r)return false;
+  C.gente=r.gente||[]; C.zonas=r.zonas||[]; C.sesionAbierta=!!r.sesionAbierta;
+  $('cfgAviso').textContent='';
+  despues();
+  return true;
+}
+function traerConfig(despues,forzar){
+  if(!forzar&&usarCache(despues))return;
   $('cfgAviso').textContent='Cargando…';
-  api('getConfig',{suc:C.suc}).then(function(r){
+  api('getConfigTodo',{}).then(function(r){
     if(!r||!r.ok){ $('cfgAviso').textContent=(r&&r.error)||'No se pudo cargar'; return; }
-    C.gente=r.gente||[]; C.zonas=r.zonas||[]; C.sesionAbierta=!!r.sesionAbierta;
-    $('cfgAviso').textContent='';
-    despues();
+    C.cache=r.sucursales||{};
+    if(!usarCache(despues))$('cfgAviso').textContent='No se pudo cargar '+C.suc;
   }).catch(function(e){ $('cfgAviso').textContent='Sin conexión: '+(e.message||e); });
 }
+function refrescarConfig(despues){ traerConfig(despues,true); }
 
 // ---------------------------------------------------------------- personal
 $('cfgIrPersonal').onclick=function(){
@@ -3140,6 +3155,16 @@ function abrirFicha(g){
   $('cfBaja').textContent=g.activa?'Dar de baja':'Volver a dar de alta';
   $('cfgFicha').classList.add('viva');
   $('cfNombre').focus();
+
+  // El viaje al servidor tarda 1.6 s. Se pide ya, mientras la persona lee la
+  // ficha: para cuando toque el ojo, el PIN ya está aquí.
+  C.pinPrevio=null;
+  if(!g.nueva&&g.tienePin){
+    var quien=g.nombre;
+    api('verPin',{suc:C.suc,nombre:quien}).then(function(r){
+      if(C.editando&&C.editando.nombre===quien&&r&&r.ok)C.pinPrevio=r.pin;
+    }).catch(function(){});
+  }
 }
 /** La clase .aviso ya pinta rojo; .bien pinta verde; .nota es informativa. */
 function aviso(id,txt,clase){
@@ -3152,7 +3177,10 @@ function marcarRol(r){
 }
 $('cfRolC').onclick=function(){ marcarRol('conteo'); };
 $('cfRolS').onclick=function(){ marcarRol('supervisora'); };
-function cerrarFicha(){ $('cfgFicha').classList.remove('viva'); C.editando=null; }
+function cerrarFicha(){
+  $('cfgFicha').classList.remove('viva');
+  C.editando=null; C.pinPrevio=null; taparPin();
+}
 $('cfCancelar').onclick=cerrarFicha;
 $('cfVelo2').onclick=cerrarFicha;
 
@@ -3167,7 +3195,7 @@ $('cfGuardar').onclick=function(){
   api('guardarPersona',{suc:C.suc, original:g.nueva?'':g.nombre, datos:datos,
                         dispositivo:S.dispositivo}).then(function(r){
     if(!r||!r.ok)return aviso('cfAvisoFicha',(r&&r.error)||'No se pudo guardar','');
-    cerrarFicha(); traerConfig(pintarGente);
+    cerrarFicha(); refrescarConfig(pintarGente);
   }).catch(function(e){ aviso('cfAvisoFicha','Sin conexión: '+(e.message||e),''); });
 };
 
@@ -3181,7 +3209,7 @@ $('cfBaja').onclick=function(){
   api(dar?'altaPersona':'bajaPersona',{suc:C.suc,nombre:g.nombre,
        dispositivo:S.dispositivo}).then(function(r){
     if(!r||!r.ok)return aviso('cfAvisoFicha',(r&&r.error)||'No se pudo','');
-    cerrarFicha(); traerConfig(pintarGente);
+    cerrarFicha(); refrescarConfig(pintarGente);
   }).catch(function(e){ aviso('cfAvisoFicha','Sin conexión: '+(e.message||e),''); });
 };
 
@@ -3189,13 +3217,20 @@ $('cfBaja').onclick=function(){
 $('cfPinVer').onclick=function(){
   var g=C.editando; if(!g||g.nueva)return;
   if(C.pinVisible){ taparPin(); return; }
+  if(C.pinPrevio)return destaparPin(C.pinPrevio);
+  $('cfPinTxt').textContent='…';
   api('verPin',{suc:C.suc,nombre:g.nombre}).then(function(r){
-    if(!r||!r.ok)return aviso('cfAvisoFicha',(r&&r.error)||'No se pudo','');
-    $('cfPinTxt').textContent=r.pin||'sin PIN';
-    $('cfPinTxt').className='n visible';
-    C.pinVisible=setTimeout(taparPin,20000);
-  }).catch(function(){ aviso('cfAvisoFicha','Sin conexión',''); });
+    if(!r||!r.ok){ $('cfPinTxt').textContent='••••••';
+                   return aviso('cfAvisoFicha',(r&&r.error)||'No se pudo',''); }
+    C.pinPrevio=r.pin; destaparPin(r.pin);
+  }).catch(function(){ $('cfPinTxt').textContent='••••••';
+                       aviso('cfAvisoFicha','Sin conexión',''); });
 };
+function destaparPin(pin){
+  $('cfPinTxt').textContent=pin||'sin PIN';
+  $('cfPinTxt').className='n visible';
+  C.pinVisible=setTimeout(taparPin,20000);
+}
 function taparPin(){
   if(C.pinVisible)clearTimeout(C.pinVisible);
   C.pinVisible=null;
@@ -3209,8 +3244,7 @@ $('cfPinNuevo').onclick=function(){
   api('regenerarPin',{suc:C.suc,nombre:g.nombre,dispositivo:S.dispositivo}).then(function(r){
     if(!r||!r.ok)return aviso('cfAvisoFicha',(r&&r.error)||'No se pudo','');
     taparPin();
-    $('cfPinTxt').textContent=r.pin; $('cfPinTxt').className='n visible';
-    C.pinVisible=setTimeout(taparPin,20000);
+    C.pinPrevio=r.pin; destaparPin(r.pin);
     aviso('cfAvisoFicha','PIN nuevo. Anótalo antes de que se tape.','bueno');
     g.tienePin=true;
   }).catch(function(){ aviso('cfAvisoFicha','Sin conexión',''); });
@@ -3272,7 +3306,7 @@ $('cfgGuardarZ').onclick=function(){
     if(!r||!r.ok)return aviso('cfgAvisoZ',(r&&r.error)||'No se pudo guardar','');
     aviso('cfgAvisoZ','Guardado. Los celulares lo ven al recargar.','bueno');
     if(C.suc===S.sucursal)cargarZonas(r.zonas);
-    traerConfig(pintarZonas);
+    refrescarConfig(pintarZonas);
   }).catch(function(e){ aviso('cfgAvisoZ','Sin conexión: '+(e.message||e),''); });
 };
 
