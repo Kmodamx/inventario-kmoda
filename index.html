@@ -98,6 +98,27 @@
   .zona-barra label{font-size:14px;color:var(--suave);white-space:nowrap}
   .zona-barra select{padding:8px;font-size:16px}
 
+  /* ---- Tarjeta viva: el disparo manda ---- */
+  .viva{background:var(--blanco);border:1px solid var(--linea);border-radius:14px;
+        padding:10px;margin-bottom:10px}
+  .vivaTop{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .pestanas.chicas{flex:0 1 auto;gap:0;margin:0;background:var(--papel);
+                   border-radius:9px;padding:2px;flex-wrap:nowrap}
+  .pestanas.chicas button{flex:none;padding:6px 11px;font-size:13px;border:none;
+                          background:transparent;border-radius:7px;color:var(--suave)}
+  .pestanas.chicas button.activo{background:var(--tinta);color:#fff}
+  body.tema-fco .pestanas.chicas button.activo{background:#000}
+  .chipZona{margin-left:auto;flex:0 1 auto;min-width:0;max-width:52%;
+            padding:7px 10px;font-size:14px;font-weight:600;
+            border:1px solid var(--linea);border-radius:999px;background:var(--papel)}
+  .vivaPie{display:flex;align-items:center;gap:8px;margin-top:9px;
+           border-top:1px solid var(--papel);padding-top:8px}
+  .vivaPie input{flex:1;min-width:0;border:none;padding:4px 0;font-size:17px;font-weight:600}
+  .vivaPie #uDeshacer{flex:none;display:none;background:var(--papel);
+                      border:1px solid var(--linea);border-radius:9px;
+                      padding:7px 11px;font-size:13px;color:var(--tinta)}
+  .viva .info{font-size:12px;color:var(--suave);margin-top:7px;line-height:1.5}
+
   .lector{background:var(--blanco);border:2px dashed var(--linea);border-radius:12px;
           padding:12px;margin-bottom:14px}
   .lector .estado{font-size:14px;color:var(--suave);margin-bottom:6px}
@@ -117,7 +138,21 @@
   .tarjeta.ok{border-left-color:var(--verde)}
   .tarjeta.mal{border-left-color:var(--rojo)}
   .tarjeta.dupe{border-left-color:var(--ambar)}
-  .tarjeta .cuerpo{display:flex;gap:12px;padding:14px}
+  .tarjeta .cuerpo{display:flex;gap:12px;padding:14px;align-items:center}
+  .tarjeta .dat{flex:1;min-width:0}
+  .tarjeta .llevas{display:none;flex:none;text-align:center;min-width:52px}
+  .tarjeta.ok .llevas{display:block}
+  .tarjeta .llevas b{display:block;font-size:30px;font-weight:800;line-height:1;
+                     color:var(--verde);font-variant-numeric:tabular-nums}
+  .tarjeta .llevas span{display:block;font-size:9px;letter-spacing:.07em;
+                        text-transform:uppercase;color:var(--suave);margin-top:3px}
+  .viva .tarjeta{margin-bottom:0;border-left-width:5px;box-shadow:none;
+                 border-radius:11px;background:transparent}
+  .viva .tarjeta .cuerpo{padding:0 0 0 9px;gap:11px}
+  .viva .tarjeta .franja{margin-top:9px;border-radius:8px}
+  .viva .tarjeta img{width:66px;height:66px}
+  .viva .tarjeta .prod{font-size:16px}
+  .viva .tarjeta .meta{font-size:13.5px}
   .tarjeta img{width:88px;height:88px;object-fit:cover;border-radius:8px;
                background:var(--papel);flex:none}
   .tarjeta .prod{font-weight:700;font-size:18px;line-height:1.25}
@@ -136,12 +171,42 @@
   #cCancelar{background:var(--ambar);color:#fff}
   #cSeguir{background:var(--blanco);border:1px solid var(--linea);color:var(--tinta)}
 
+  /* ---- Una sola barra de control ---- */
+  .barra{display:flex;align-items:center;gap:7px;background:var(--blanco);
+         border:1px solid var(--linea);border-radius:12px;padding:7px 8px;margin-bottom:10px}
+  .barra #menos,.barra #mas{flex:none;width:44px;height:44px;font-size:22px;
+         background:var(--papel);border:1px solid var(--linea);border-radius:10px;
+         color:var(--tinta);padding:0}
+  .barra .num{flex:none;min-width:34px;text-align:center;font-size:22px;font-weight:700;
+              font-variant-numeric:tabular-nums}
+  .barra #btnBulto{flex:1;min-width:0;height:44px;padding:0 6px;font-size:13px;
+         background:var(--blanco);border:1px solid var(--linea);border-radius:10px;
+         color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .barra #btnBulto.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+  body.tema-fco .barra #btnBulto.on{background:#000;border-color:#000}
+  .barra .tecla{flex:none;width:46px;height:44px;background:var(--papel);
+         border:1px solid var(--linea);border-radius:10px;font-size:18px;padding:0}
+  .barra .tecla.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+  .barra .camara{flex:none;width:48px;height:44px;background:var(--azul);color:#fff;
+         border:none;border-radius:10px;font-size:18px;padding:0}
+
+  /* ---- La lista se queda con la pantalla ---- */
+  .listaCaja{background:var(--blanco);border:1px solid var(--linea);border-radius:12px;
+             overflow:hidden;margin-bottom:12px}
+  .listaTop{display:flex;align-items:center;gap:8px;padding:9px 12px;
+            border-bottom:1px solid var(--papel)}
+  .listaTop b{flex:1;min-width:0;font-size:14px;font-variant-numeric:tabular-nums}
+  .listaTop #txtCola{flex:none;font-size:11.5px;color:var(--suave);
+                     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42%}
+  .listaCaja .acum{margin:0;border:none;border-radius:0}
+
   .contador{display:flex;align-items:center;gap:12px;background:var(--blanco);
             border:1px solid var(--linea);border-radius:12px;padding:12px;margin-bottom:14px}
   .contador .cifra{font-size:40px;font-weight:700;flex:1;text-align:center}
   .contador button{width:56px;height:56px;font-size:26px;background:var(--papel);
                    color:var(--tinta);border:1px solid var(--linea)}
   .multiplos{display:flex;gap:8px;margin-bottom:14px}
+  .multiplos[hidden]{display:none}
   .multiplos button{flex:1;padding:11px;background:var(--blanco);border:1px solid var(--linea);
                     color:var(--tinta);font-weight:600}
   .multiplos button.activo{background:var(--tinta);color:#fff;border-color:var(--tinta)}
@@ -267,6 +332,9 @@
   .ultima{display:none;margin-top:10px;border-radius:10px;padding:10px 12px;
           align-items:center;gap:10px}
   .ultima.hay{display:flex}
+  .viva .ultima{margin-top:9px;padding:7px 10px}
+  .viva .ultima .n{font-size:13.5px}
+  .viva .ultima .d{font-size:11.5px}
   .ultima .ico{width:28px;height:28px;border-radius:50%;color:#fff;font-size:15px;flex:none;
                display:flex;align-items:center;justify-content:center}
   .ultima .txt{flex:1;min-width:0}
@@ -292,7 +360,7 @@
                 align-items:center;justify-content:space-between;gap:10px}
   .resumenCorto.hay{display:flex}
   .resumenCorto b{font-size:15px}
-  body.camAbierta .totales,body.camAbierta .acum{display:none}
+  body.camAbierta .listaCaja,body.camAbierta .multiplos{display:none}
 
   /* ---------- Guía ---------- */
   #guia{display:none;position:fixed;inset:0;z-index:60}
@@ -329,6 +397,11 @@
   .edad{display:none;width:100%;text-align:left;margin-top:10px;border-radius:10px;
         padding:9px 11px;align-items:center;gap:9px;border:1px solid transparent}
   .edad.hay{display:flex}
+  /* Dentro de la tarjeta viva es una pastilla chica, no una fila */
+  .vivaPie .edad{width:auto;flex:none;margin:0;padding:6px 10px;border-radius:999px;gap:6px}
+  .vivaPie .edad .d{display:none}
+  .vivaPie .edad .n{font-size:12px;white-space:nowrap}
+  .vivaPie .edad .foco{width:7px;height:7px}
   .edad .foco{width:10px;height:10px;border-radius:50%;flex:none}
   .edad .txt{flex:1;min-width:0}
   .edad .n{display:block;font-size:13.5px;font-weight:700}
@@ -465,24 +538,29 @@
 
 <!-- ============ 3. Contar ============ -->
 <section class="pantalla" id="pContar">
-  <div class="pestanas">
-    <button id="tabEscaneo" class="activo">Escanear</button>
-    <button id="tabManual">Sin etiqueta</button>
-  </div>
 
-  <div class="zona-barra">
-    <label for="zona">Zona</label>
-    <select id="zona"></select>
-  </div>
+  <!-- La tarjeta viva: lo único que se mira mientras se escanea -->
+  <div class="viva" id="viva">
+    <div class="vivaTop">
+      <div class="pestanas chicas">
+        <button id="tabEscaneo" class="activo">Escanear</button>
+        <button id="tabManual">Sin etiqueta</button>
+      </div>
+      <select id="zona" class="chipZona" aria-label="Zona en la que estás contando"></select>
+    </div>
 
   <div id="modoEscaneo">
-    <div class="lector">
-      <div class="estado" id="estadoLector">Listo para disparar</div>
-      <div class="fila">
-        <input type="text" id="entrada" inputmode="none" autocomplete="off" autocorrect="off"
-               autocapitalize="off" spellcheck="false" placeholder="Escanea o teclea el SKU">
-        <button class="tecla" id="btnTeclado" title="Escribir el SKU a mano">⌨</button>
-        <button class="camara" id="btnCamara" title="Usar la cámara">📷</button>
+      <div class="tarjeta" id="tarjeta">
+        <div class="cuerpo">
+          <img id="tFoto" alt="">
+          <div class="dat">
+            <div class="prod" id="tProd">Sin escaneos todavía</div>
+            <div class="meta" id="tMeta">El primer disparo aparece aquí</div>
+            <div class="sku" id="tSku"></div>
+          </div>
+          <div class="llevas" id="tLlevas"><b id="tLlevasN">0</b><span>llevas</span></div>
+        </div>
+        <div class="franja" id="tFranja"></div>
       </div>
 
       <div id="visor">
@@ -506,38 +584,30 @@
         </div>
       </div>
 
-      <div class="ultima" id="ultima">
+          <div class="ultima" id="ultima">
         <span class="ico" id="uIco"></span>
         <span class="txt"><span class="n" id="uProd"></span><span class="d" id="uDet"></span></span>
+      </div>
+
+      <div class="vivaPie">
+        <input type="text" id="entrada" inputmode="none" autocomplete="off" autocorrect="off"
+               autocapitalize="off" spellcheck="false" placeholder="Escanea o teclea el SKU">
+        <button type="button" class="edad" id="edad" title="Qué tan viejo es el stock">
+          <span class="foco"></span>
+          <span class="txt"><span class="n" id="edadN"></span><span class="d" id="edadD"></span></span>
+        </button>
         <button id="uDeshacer">Deshacer</button>
       </div>
 
-      <button type="button" class="edad" id="edad">
-        <span class="foco"></span>
-        <span class="txt"><span class="n" id="edadN"></span><span class="d" id="edadD"></span></span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.4"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-      </button>
-
       <div class="info">
-        <span id="infoCat"></span>
-        <a href="#" id="recargarCat">volver a bajar</a>
+        <span id="estadoLector">Listo para disparar</span>
+        · <span id="infoCat"></span>
+        · <a href="#" id="recargarCat">volver a bajar</a>
         · <a href="#" id="traerConteo">traer mi conteo</a>
-        · <a href="#" id="verGuia">ver la guía</a>
+        · <a href="#" id="verGuia">la guía</a>
       </div>
     </div>
-
-    <div class="tarjeta" id="tarjeta">
-      <div class="cuerpo">
-        <img id="tFoto" alt="">
-        <div>
-          <div class="prod" id="tProd">Sin escaneos todavía</div>
-          <div class="meta" id="tMeta">El primer disparo aparece aquí</div>
-          <div class="sku" id="tSku"></div>
-        </div>
-      </div>
-      <div class="franja" id="tFranja"></div>
-    </div>
+  </div>
 
     <div id="conflicto" style="display:none">
       <div class="alto">
@@ -550,18 +620,21 @@
       </div>
     </div>
 
-    <div class="contador">
-      <button id="menos">−</button>
-      <span class="cifra num" id="cantidad">1</span>
-      <button id="mas">+</button>
-    </div>
+  <!-- Todo lo que se toca poco, en una sola barra -->
+  <div class="barra" id="barraCtrl">
+    <button id="menos" aria-label="Una pieza menos">−</button>
+    <span class="num" id="cantidad">1</span>
+    <button id="mas" aria-label="Una pieza más">+</button>
+    <button id="btnBulto" aria-expanded="false">bulto</button>
+    <button class="tecla" id="btnTeclado" title="Escribir el SKU a mano">⌨</button>
+    <button class="camara" id="btnCamara" title="Usar la cámara">📷</button>
+  </div>
 
-    <div class="multiplos">
-      <button data-n="1" class="activo">×1</button>
-      <button data-n="6">×6</button>
-      <button data-n="12">×12</button>
-      <button data-n="24">×24</button>
-    </div>
+  <div class="multiplos" id="multiplos" hidden>
+    <button data-n="1" class="activo">×1</button>
+    <button data-n="6">×6</button>
+    <button data-n="12">×12</button>
+    <button data-n="24">×24</button>
   </div>
 
   <div id="modoManual" style="display:none">
@@ -586,21 +659,20 @@
     </div>
   </div>
 
-  <div class="cola">
-    <span class="punto" id="punto"></span>
-    <span id="txtCola">Todo sincronizado</span>
-  </div>
-
   <div class="resumenCorto" id="resumenCorto">
     <b id="cortoTot">0 piezas · 0 SKUs</b>
     <a href="#" id="verLista">ver lista</a>
   </div>
 
-  <div class="totales">
-    <h2>Lo que llevas contado</h2>
-    <span id="totResumen">0 piezas · 0 SKUs</span>
+  <!-- La lista se queda con la pantalla -->
+  <div class="listaCaja" id="listaCaja">
+    <div class="listaTop">
+      <span class="punto" id="punto"></span>
+      <b id="totResumen">0 piezas · 0 SKUs</b>
+      <span id="txtCola">Todo sincronizado</span>
+    </div>
+    <ul class="acum" id="acumulado"></ul>
   </div>
-  <ul class="acum" id="acumulado"></ul>
 
   <button class="secundaria peligro" id="btnTermine">Terminé mi zona</button>
 </section>
@@ -913,11 +985,23 @@ function ultima(clase,prod,detalle,sku,n){
   $('uIco').textContent=ICONOS[clase]||'';
   $('uProd').textContent=prod;
   $('uDet').textContent=detalle||'';
-  u.dataset.sku=sku||''; u.dataset.n=n||0;
-  $('uDeshacer').style.display=(sku&&n)?'block':'none';
+  marcarDeshacer(sku,n);
 }
 function limpiarUltima(){
   var u=$('ultima'); u.className='ultima'; u.dataset.sku=''; u.dataset.n=0;
+  $('uDeshacer').style.display='none';
+}
+/** El deshacer no depende de que se vea la tira: en un escaneo bueno no se ve. */
+function marcarDeshacer(sku,n){
+  var u=$('ultima');
+  u.dataset.sku=sku||''; u.dataset.n=n||0;
+  $('uDeshacer').style.display=(sku&&n)?'block':'none';
+}
+
+/** El número grande de la tarjeta viva: cuántas van de ese mismo SKU. */
+function llevas(n){
+  var c=$('tLlevasN');
+  if(c)c.textContent=(n===null||n===undefined)?'':n;
 }
 
 // Nombres de antes, para no tocar el resto del código
@@ -1388,6 +1472,7 @@ function iniciarConteo(){
 /** A contar. La primera vez que esta persona llega aquí, sale la guía. */
 function entrarAContar(){
   ver('pContar');
+  mostrarCtrl(true); pintarBulto(); llevas(null);
   if(!guiaYaVista()) setTimeout(abrirGuia,450);
 }
 
@@ -1482,7 +1567,16 @@ function edadStock(){
   if(!S.sellos||!S.sellos.inicioMs)return null;
   var ms=Date.now()-S.sellos.inicioMs;
   return { ms:ms, clase: ms<DOS_HORAS?'fresco':(ms<SEIS_HORAS?'medio':'viejo'),
-           texto: haceCuanto(ms) };
+           texto: haceCuanto(ms), corto: cortito(ms) };
+}
+
+/** Para la pastilla de la tarjeta viva, donde no cabe la frase entera. */
+function cortito(ms){
+  var m=Math.round(ms/60000);
+  if(m<1)return 'ahora';
+  if(m<60)return m+' min';
+  var h=Math.floor(m/60), r=m%60;
+  return h+' h'+(r?(' '+r):'');
 }
 
 function pintarEdad(){
@@ -1490,7 +1584,8 @@ function pintarEdad(){
   if(!b)return;
   if(!e){ b.className='edad'; return; }
   b.className='edad hay '+e.clase;
-  $('edadN').textContent='Stock '+e.texto;
+  $('edadN').textContent=e.corto;
+  b.title='Stock '+e.texto+' · Dash lo generó el '+(S.sellos.inicio||'?');
   $('edadD').textContent=(e.clase==='viejo'?'De otro turno · ':'')+
                          'Dash lo generó el '+(S.sellos.inicio||'?');
   pintarEdadAvance();
@@ -1605,11 +1700,18 @@ function traerConteoServidor(manual){
 // ===================================================================
 $('tabEscaneo').onclick=function(){
   $('tabEscaneo').classList.add('activo');$('tabManual').classList.remove('activo');
-  $('modoEscaneo').style.display='block';$('modoManual').style.display='none';foco();};
+  $('modoEscaneo').style.display='block';$('modoManual').style.display='none';
+  mostrarCtrl(true);foco();};
 $('tabManual').onclick=function(){
   $('tabManual').classList.add('activo');$('tabEscaneo').classList.remove('activo');
   $('modoEscaneo').style.display='none';$('modoManual').style.display='block';
-  $('busca').focus();};
+  mostrarCtrl(false);$('busca').focus();};
+
+/** La barra de control es del escaneo: en 'sin etiqueta' estorba. */
+function mostrarCtrl(si){
+  $('barraCtrl').style.display=si?'flex':'none';
+  if(!si)$('multiplos').hidden=true;
+}
 
 // ===================================================================
 // Escaneo
@@ -1636,7 +1738,7 @@ function intentar(sku,cant,metodo){
       (otraZona?(' · lo contó en '+otraZona+'. Si es la misma mercancía, no lo cuentes otra vez.')
                :(' · en tu misma zona. Es muy probable que sea doble conteo.'));
     $('conflicto').style.display='block';
-    $('tarjeta').className='tarjeta dupe';
+    $('tarjeta').className='tarjeta dupe'; llevas(null);
     ultima('dupe',quien+' ya contó este producto',
            (it.p?(it.p+' · '):'')+real+' — decide abajo');
     avisar('dupe');
@@ -1647,7 +1749,7 @@ function intentar(sku,cant,metodo){
 
 $('cCancelar').onclick=function(){
   $('conflicto').style.display='none'; S.pendiente=null;
-  $('tarjeta').className='tarjeta';
+  $('tarjeta').className='tarjeta'; llevas(null);
   $('tProd').textContent='No se contó';
   $('tMeta').textContent='Avísale a la persona que ya lo tenía';
   $('tSku').textContent=''; foco();
@@ -1663,7 +1765,7 @@ $('cSeguir').onclick=function(){
 
 function registrar(sku,cant,metodo){
   var item=S.catalogo[sku]||S.catalogo[sku.replace(/^0+/,'')];
-  var t=$('tarjeta'); t.className='tarjeta';
+  var t=$('tarjeta'); t.className='tarjeta'; llevas(null);
 
   if(!item&&metodo==='escaneo'){
     t.classList.add('mal');
@@ -1697,9 +1799,9 @@ function registrar(sku,cant,metodo){
     $('tProd').textContent=item.p;
     $('tMeta').textContent='Talla '+item.t+' · '+item.c+(S.verStock?(' · sistema: '+item.k):'');
     $('tSku').textContent=sku+'  ·  +'+cant;
+    llevas(a.total);
     S.cantidad=S.multiplo; $('cantidad').textContent=S.cantidad;
-    ultima('ok', item.p+(item.t?(' · '+item.t):'')+(item.c?(' · '+item.c):''),
-           sku+' — llevas '+a.total, sku, cant);
+    limpiarUltima(); marcarDeshacer(sku,cant);
   }
   sOk(); sincronizar();
 }
@@ -1740,8 +1842,21 @@ Array.prototype.forEach.call(document.querySelectorAll('.multiplos button'),func
       function(o){o.classList.remove('activo');});
     b.classList.add('activo');
     S.multiplo=Number(b.dataset.n); S.cantidad=S.multiplo;
-    $('cantidad').textContent=S.cantidad; foco();
+    $('cantidad').textContent=S.cantidad; pintarBulto(); foco();
   };});
+
+/** El botón de bultos dice en qué quedó, para no tener que abrirlo a ver. */
+function pintarBulto(){
+  var b=$('btnBulto');
+  b.textContent=S.multiplo>1?('bulto ×'+S.multiplo):'bulto';
+  b.classList.toggle('on',S.multiplo>1);
+}
+$('btnBulto').onclick=function(){
+  var m=$('multiplos'), abierto=!m.hidden;
+  m.hidden=abierto;
+  $('btnBulto').setAttribute('aria-expanded',String(!abierto));
+  if(abierto)foco();
+};
 
 // ===================================================================
 // Acumulado
@@ -2099,7 +2214,7 @@ function sincronizar(){
 }
 
 function avisarDoble(a){
-  var t=$('tarjeta'); t.className='tarjeta dupe';
+  var t=$('tarjeta'); t.className='tarjeta dupe'; llevas(null);
   $('tFranja').textContent=a[0].usuario+' ya contó este SKU en '+a[0].zona+'. Verifiquen antes de seguir.';
   sDupe();
 }
@@ -2456,6 +2571,7 @@ $('btnOtraZona').onclick=function(){
   $('cantidad').textContent='1';
   Array.prototype.forEach.call(document.querySelectorAll('.multiplos button'),
     function(o,i){o.classList.toggle('activo',i===0);});
+  $('multiplos').hidden=true; pintarBulto();
   pintarAcum(); guardarLocal();
   $('finRevision').style.display='none'; $('avisoRev').textContent='';
   $('btnGuardarRev').style.display='block';
@@ -2469,16 +2585,16 @@ $('btnListoYa').onclick=function(){ marcarSalida(); reiniciar(); };
 // La guía de la primera vez
 // ===================================================================
 var PASOS_CONTAR=[
-  { foco:'.zona-barra', titulo:'Tu zona',
+  { foco:'.chipZona', titulo:'Tu zona',
     texto:'Dinos en qué parte de la tienda estás. Si te pasas a otra, cámbiala aquí: así el sistema sabe quién contó qué y dónde.' },
-  { foco:'.pestanas', titulo:'Las dos formas',
+  { foco:'.pestanas.chicas', titulo:'Las dos formas',
     texto:'Escanear es con el código de barras. Sin etiqueta es para la prenda que no trae código: la buscas por nombre.' },
   { foco:'#btnCamara', titulo:'La cámara',
     texto:'Toca aquí y apunta al código. Se queda abierta, así disparas una prenda tras otra sin volver a abrirla. Si traes pistola, no la necesitas: dispara directo.' },
   { foco:'', titulo:'Cómo te avisa', oir:true,
     texto:'Cada disparo suena, vibra y pinta el borde del visor. Tócalos para oírlos ahora, y así los reconoces en la tienda.' },
-  { foco:'.multiplos', titulo:'Bultos',
-    texto:'Si las prendas vienen de a seis o de a doce, pon ×6 o ×12 antes de disparar. Se cuentan todas de un golpe.' },
+  { foco:'#btnBulto', titulo:'Bultos',
+    texto:'Si las prendas vienen de a seis o de a doce, toca aquí y elige ×6 o ×12 antes de disparar. Se cuentan todas de un golpe, y el botón se queda marcado para que no se te olvide.' },
   { foco:'#btnTermine', titulo:'Terminé mi zona',
     texto:'Al acabar, tócalo. Tu supervisor ve en el acto quién terminó y quién falta, sin andar preguntando.' }
 ];
