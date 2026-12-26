@@ -324,6 +324,23 @@
                 bottom:calc(22px + env(safe-area-inset-bottom));
                 background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);
                 color:#fff;font-size:15px;padding:12px 24px;border-radius:10px}
+
+  /* ---------- Pedir un número (teclado numérico, no el prompt del navegador) ---------- */
+  #pideNum{display:none;position:fixed;inset:0;z-index:70;align-items:center;
+           justify-content:center;padding:18px}
+  #pideNum.viva{display:flex}
+  #pideNum .velo{position:absolute;inset:0;background:rgba(10,18,24,.74)}
+  #pideNum .caja{position:relative;width:100%;max-width:420px;background:#fff;
+                 border-radius:18px;padding:20px;box-shadow:0 12px 44px rgba(0,0,0,.45)}
+  #pideNum h3{margin:0 0 6px;font-size:20px;line-height:1.25}
+  #pideNum p{margin:0 0 14px;font-size:15px;color:var(--suave);line-height:1.4;
+             white-space:pre-line}
+  #pideNum input{width:100%;font-size:32px;font-weight:700;text-align:center;padding:12px;
+                 border:2px solid var(--linea);border-radius:12px;margin-bottom:14px}
+  #pideNum .pareja{display:flex;gap:10px}
+  #pideNum .pareja button{flex:1;margin:0;padding:14px 0;font-size:16px;border-radius:11px}
+  #pideNum .cancelar{background:#fff;border:1px solid var(--linea);color:var(--suave)}
+  #pideNum .guardar{background:var(--azul);color:#fff;font-weight:700;border:none}
 </style>
 </head>
 <body>
@@ -582,6 +599,22 @@
   <button class="saltar" id="gSaltar">Saltar la guía</button>
 </div>
 
+<!-- ============ Pedir un número ============ -->
+<div id="pideNum">
+  <div class="velo"></div>
+  <div class="caja">
+    <h3 id="pnTitulo"></h3>
+    <p id="pnDetalle"></p>
+    <label for="pnValor" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Piezas</label>
+    <input type="number" id="pnValor" inputmode="numeric" min="0" step="1"
+           autocomplete="off" enterkeyhint="done">
+    <div class="pareja">
+      <button class="cancelar" id="pnCancelar">Cancelar</button>
+      <button class="guardar" id="pnGuardar">Guardar</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // ===================================================================
 // La URL de la API se llena al implementar el backend.
@@ -817,6 +850,8 @@ document.addEventListener('click',function(ev){
   if(!$('pContar').classList.contains('viva'))return;
   if($('modoEscaneo').style.display==='none')return;
   if($('visor').classList.contains('abierto'))return;
+  if($('pideNum').classList.contains('viva'))return;
+  if($('guia').classList.contains('viva'))return;
   if(['SELECT','BUTTON','INPUT','LI','IMG','A'].indexOf(ev.target.tagName)>=0)return;
   foco();});
 
@@ -1520,15 +1555,47 @@ function ajustar(sku,delta,comentario){
   pintarAcum(); guardarLocal(); sincronizar();
 }
 
+/**
+ * Cuadro propio para pedir una cantidad. El prompt del navegador abre el
+ * teclado de letras y no hay forma de cambiárselo; así sale el numérico.
+ */
+var pnAlGuardar=null;
+function pedirNumero(titulo,detalle,valor,alGuardar){
+  pnAlGuardar=alGuardar;
+  $('pnTitulo').textContent=titulo;
+  $('pnDetalle').textContent=detalle||'';
+  $('pnValor').value=(valor==null?'':valor);
+  $('pideNum').classList.add('viva');
+  setTimeout(function(){ var i=$('pnValor'); i.focus(); i.select(); },60);
+}
+function cerrarNumero(){
+  $('pideNum').classList.remove('viva');
+  pnAlGuardar=null;
+  foco();
+}
+$('pnCancelar').onclick=cerrarNumero;
+$('pnGuardar').onclick=function(){
+  var v=String($('pnValor').value).trim(), n=Number(v);
+  if(v===''||isNaN(n)||n<0){ $('pnValor').focus(); $('pnValor').select(); return; }
+  var f=pnAlGuardar;
+  cerrarNumero();
+  if(f)f(Math.round(n));
+};
+$('pnValor').addEventListener('keydown',function(e){
+  if(e.key==='Enter'){ e.preventDefault(); $('pnGuardar').click(); }
+});
+
 function editarSku(sku,a){
-  var txt=prompt('¿Cuántas piezas hay en realidad?\n\n'+a.prod+' · talla '+a.talla+
-                 '\nAhorita tienes '+a.total, a.total);
-  if(txt===null)return;
-  var n=Number(txt);
-  if(isNaN(n)||n<0){alert('Escribe un número válido.');return;}
-  if(n===a.total)return;
-  if(n===0){borrarSku(sku,a);return;}
-  ajustar(sku,n-a.total,'corregido en piso'); sOk();
+  pedirNumero('¿Cuántas piezas hay en realidad?',
+    a.prod+(a.talla?(' · talla '+a.talla):'')+'\nAhorita tienes '+a.total,
+    a.total,
+    function(n){
+      if(n===a.total)return;
+      if(n===0){ borrarSku(sku,a); return; }
+      ajustar(sku,n-a.total,'corregido en piso');
+      avisar('ok');
+      ultima('ok',a.prod+(a.talla?(' · '+a.talla):''),sku+' — corregido a '+n);
+    });
 }
 
 function borrarSku(sku,a){
