@@ -690,7 +690,11 @@ function guardarLocal(){
     supervisor:S.supervisor, manual:S.manual, verStock:S.verStock,
     sesionId:S.sesion?S.sesion.id:null, archivo:S.sesion?S.sesion.archivo:null,
     inicio:S.inicio, acum:S.acum, salio:false,
-    zona:$('zona')?$('zona').value:''
+    zona:$('zona')?$('zona').value:'',
+    // Lo que hace falta para entrar sin señal
+    sesion:S.sesion, ubicacion:S.ubicacion,
+    zonas: $('zona') ? Array.prototype.map.call($('zona').options,
+                        function(o){return o.value;}) : []
   }));}catch(e){}
 }
 function leerLocal(){try{return JSON.parse(localStorage.getItem('sesionLocal')||'null');}catch(e){return null;}}
@@ -1255,7 +1259,17 @@ function iniciarConteo(){
     if(r.reabierta){ S.acum={}; S.reabierta=true; pintarAcum(); guardarLocal(); }
     else S.reabierta=false;
     cargarCatalogo();
-  }).catch(function(e){ falla('No pude abrir tu zona: '+(e.message||e)); });
+  }).catch(function(e){
+    // Sin señal: si el catálogo ya está en este celular, se cuenta igual
+    leerCat(S.sesion.id).then(function(g){
+      if(g&&g.length){
+        indexar(g); entrarAContar();
+        $('estadoLector').textContent='Sin señal · se guarda en el celular';
+        return;
+      }
+      falla('No pude abrir tu zona: '+(e.message||e));
+    }).catch(function(){ falla('No pude abrir tu zona: '+(e.message||e)); });
+  });
 }
 
 /** A contar. La primera vez que esta persona llega aquí, sale la guía. */
@@ -2376,10 +2390,38 @@ function reanudar(){
   api('arranque',{}).then(function(r){
     if(!r||!r.ok){ S.sid=null; ver('pPin'); return; }   // el pase ya venció
     aplicarArranque(r);
+    guardarLocal();
   }).catch(function(){
+    sinSenal(L);
+  });
+}
+
+/**
+ * Sin señal se entra con lo que quedó guardado en el celular. En una bodega sin
+ * cobertura, cerrar la pestaña dejaba a la muchacha sin poder contar: todo lo que
+ * hace falta ya está aquí, y lo escaneado se sube solo al volver la señal.
+ */
+function sinSenal(L){
+  if(!L.usuario||!L.sesion){
     S.sid=null; ver('pPin');
     $('avisoPin').className='aviso';
-    $('avisoPin').textContent='Sin señal para reanudar. Intenta de nuevo cuando vuelva.';
+    $('avisoPin').textContent='Sin señal para entrar. Inténtalo cuando vuelva.';
+    return;
+  }
+  aplicarArranque({
+    usuario:L.usuario, sucursal:L.sucursal, supervisor:L.supervisor,
+    manual:L.manual, verStock:L.verStock,
+    zonas:L.zonas||[], ubicacion:L.ubicacion||null, sesion:L.sesion
+  });
+  $('avisoSesion').className='aviso';
+  $('avisoSesion').textContent='Entraste sin señal, con lo que estaba guardado en este '+
+    'celular. Puedes seguir contando: lo que escanees se sube solo cuando vuelva.';
+}
+
+// La página se guarda en el celular para que abra aunque no haya señal.
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
   });
 }
 
