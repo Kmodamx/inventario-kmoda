@@ -172,22 +172,22 @@
   #cSeguir{background:var(--blanco);border:1px solid var(--linea);color:var(--tinta)}
 
   /* ---- Una sola barra de control ---- */
-  .barra{display:flex;align-items:center;gap:7px;background:var(--blanco);
+  #barraCtrl{display:flex;align-items:center;gap:7px;background:var(--blanco);
          border:1px solid var(--linea);border-radius:12px;padding:7px 8px;margin-bottom:10px}
-  .barra #menos,.barra #mas{flex:none;width:44px;height:44px;font-size:22px;
+  #barraCtrl #menos,#barraCtrl #mas{flex:none;width:44px;height:44px;font-size:22px;
          background:var(--papel);border:1px solid var(--linea);border-radius:10px;
          color:var(--tinta);padding:0}
-  .barra .num{flex:none;min-width:34px;text-align:center;font-size:22px;font-weight:700;
+  #barraCtrl .num{flex:none;min-width:34px;text-align:center;font-size:22px;font-weight:700;
               font-variant-numeric:tabular-nums}
-  .barra #btnBulto{flex:1;min-width:0;height:44px;padding:0 6px;font-size:13px;
+  #barraCtrl #btnBulto{flex:1;min-width:0;height:44px;padding:0 6px;font-size:13px;
          background:var(--blanco);border:1px solid var(--linea);border-radius:10px;
          color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .barra #btnBulto.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
-  body.tema-fco .barra #btnBulto.on{background:#000;border-color:#000}
-  .barra .tecla{flex:none;width:46px;height:44px;background:var(--papel);
+  #barraCtrl #btnBulto.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+  body.tema-fco #barraCtrl #btnBulto.on{background:#000;border-color:#000}
+  #barraCtrl .tecla{flex:none;width:46px;height:44px;background:var(--papel);
          border:1px solid var(--linea);border-radius:10px;font-size:18px;padding:0}
-  .barra .tecla.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
-  .barra .camara{flex:none;width:48px;height:44px;background:var(--azul);color:#fff;
+  #barraCtrl .tecla.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+  #barraCtrl .camara{flex:none;width:48px;height:44px;background:var(--azul);color:#fff;
          border:none;border-radius:10px;font-size:18px;padding:0}
 
   /* ---- La lista se queda con la pantalla ---- */
@@ -621,7 +621,7 @@
     </div>
 
   <!-- Todo lo que se toca poco, en una sola barra -->
-  <div class="barra" id="barraCtrl">
+  <div id="barraCtrl">
     <button id="menos" aria-label="Una pieza menos">−</button>
     <span class="num" id="cantidad">1</span>
     <button id="mas" aria-label="Una pieza más">+</button>
