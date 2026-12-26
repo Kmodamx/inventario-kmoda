@@ -1959,7 +1959,9 @@ function pintarAcum(){
         '<span class="nom">'+esc(a.prod)+
           (a.talla?(' · '+esc(String(a.talla))):'')+
           (a.color?(' · '+esc(String(a.color))):'')+'</span>'+
-        '<span class="sku">'+esc(k)+'</span>'+
+        '<span class="sku">'+esc(k)+
+          (S.verStock&&S.catalogo[k]?('  ·  sistema '+esc(String(S.catalogo[k].k))):'')+
+        '</span>'+
       '</span>'+
       '<span class="tot">'+a.total+'</span>'+
       '<button data-sku="'+esc(k)+'" data-a="editar">✎</button>'+
